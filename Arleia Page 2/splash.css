@@ -31,7 +31,7 @@ body {
   left: 0;
   height: 55%;
   content: "";
-  background: url("../assets/Background.svg") center top / 100% 100% no-repeat;
+  background: url("../assets/Background.svg") center top / 100% 100% no-repeat; 
 }
 
 .splash__intro {
