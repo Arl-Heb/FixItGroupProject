@@ -1,2 +1,134 @@
-/* splash.html — page-specific styles go here */
+:root {
+  --surface: #f4f7fa;
+  --tagline: #56657a;
+}
 
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: var(--surface);
+  font-family: Inter, Arial, sans-serif;
+}
+
+.splash {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.splash::before {
+  position: absolute;
+  z-index: -1;
+  top: 45%;
+  right: 0;
+  left: 0;
+  height: 55%;
+  content: "";
+  background: url("../assets/Background.svg") center top / 100% 100% no-repeat;
+}
+
+.splash__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 27.8vh;
+}
+
+.splash__logo {
+  display: block;
+  width: min(62.3vw, 243px);
+  height: auto;
+}
+
+.splash__intro p {
+  margin: 16px 0 0;
+  color: var(--tagline);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.splash__loader {
+  position: absolute;
+  bottom: 5.5%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  color: #fff;
+}
+
+.splash__dots { display: flex; gap: 8px; }
+
+.splash__dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.splash__loader p {
+  margin: 11px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+@media (min-width: 768px) {
+  body {
+    display: flex;
+    justify-content: center;
+    background: #e1e6eb;
+  }
+
+  .splash {
+    width: min(760px, 100%);
+    box-shadow: 0 0 36px rgba(17, 38, 61, .08);
+  }
+
+  .splash::before {
+    top: 42%;
+    height: 58%;
+  }
+
+  .splash__intro {
+    padding-top: 18vh;
+  }
+
+  .splash__logo {
+    width: min(300px, 28vw);
+  }
+
+  .splash__intro p {
+    margin-top: 20px;
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .splash__loader {
+    bottom: 7%;
+  }
+
+  .splash__dots {
+    gap: 10px;
+  }
+
+  .splash__dots span {
+    width: 12px;
+    height: 12px;
+  }
+
+  .splash__loader p {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

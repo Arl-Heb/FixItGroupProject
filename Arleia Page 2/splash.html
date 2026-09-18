@@ -1,41 +1,30 @@
-<!--
-  Arleia's page
-  Just the loading screen for now, could add an auto-redirect to home once JS is in.
--->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FixIt - Loading</title>
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="splash.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="splash.css">
 </head>
 <body>
-  <div class="page">
-    <header class="site-header">
-      <button type="button" class="site-header__icon-btn" aria-label="Back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <img src="../assets/logo/FixIt_logo_transparent.png" alt="FixIt" class="site-header__logo">
-      <button type="button" class="site-header__icon-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-    </header>
-    <main class="page__content">
-      <!-- Logo and a loading message shown briefly when the site first opens. -->
-    </main>
-  </div>
+  <main class="splash" aria-label="FixIt is loading">
+    <section class="splash__intro">
+      <img class="splash__logo" src="../assets/logo/FixIt_logo_for_light_backgrounds.png" alt="FixIt">
+      <p>Let’s clean up our city.</p>
+    </section>
+    <section class="splash__loader" aria-live="polite">
+      <div class="splash__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p>Loading FixIt</p>
+    </section>
+  </main>
+  <script>
+    // Will load for two seconds.
+    window.setTimeout(() => {
+      window.location.href = "../Arleia Page 1/index.html";
+    }, 2000);
+  </script>
 </body>
 </html>

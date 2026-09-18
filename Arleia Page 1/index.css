@@ -1,2 +1,44 @@
-/* index.html — page-specific styles go here */
+/*
+  index.html — Welcome screen
+  A big navy hero with the logo and a light wave shape, then the four
+  main actions someone can take when they land on FixIt.
+*/
 
+.welcome-hero {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--space-24);
+  background: linear-gradient(135deg, var(--color-brand-deep) 0%, var(--color-brand-navy) 55%, var(--color-action-primary) 100%);
+}
+
+.welcome-hero__wave {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  right: -160px;
+  bottom: -300px;
+  border-radius: 42%;
+  background: var(--color-bg-canvas);
+  transform: rotate(-8deg);
+}
+
+.welcome-hero__logo {
+  position: relative;
+  z-index: 1;
+  height: 40px;
+}
+
+.welcome-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  padding-bottom: var(--space-32);
+}
+
+.welcome-content__helper {
+  text-align: center;
+}

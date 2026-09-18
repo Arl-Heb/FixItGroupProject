@@ -76,10 +76,24 @@ h1, h2, h3 {
   margin: 0 0 var(--space-16);
 }
 
+/* Sizes matched to the Figma text styles: Title, Section, Label */
+h1 { font-size: 28px; line-height: 36px; }
+h2 { font-size: 20px; line-height: 28px; font-family: var(--font-body); }
+h3 { font-size: 16px; line-height: 24px; font-family: var(--font-body); }
+
 p {
   margin: 0 0 var(--space-16);
   line-height: 1.5;
 }
+
+/* Figma text styles as utility classes, for whenever you need one on its own */
+.text-display { font-family: var(--font-heading); font-weight: 600; font-size: 40px; line-height: 48px; color: var(--color-brand-navy); }
+.text-title    { font-family: var(--font-heading); font-weight: 600; font-size: 28px; line-height: 36px; color: var(--color-brand-navy); }
+.text-section  { font-family: var(--font-body); font-weight: 600; font-size: 20px; line-height: 28px; color: var(--color-brand-navy); }
+.text-body     { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 24px; color: var(--color-text-primary); }
+.text-label    { font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 24px; color: var(--color-text-primary); }
+.text-helper   { font-family: var(--font-body); font-weight: 400; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+.text-meta     { font-family: var(--font-body); font-weight: 600; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
 
 /* Page frame — full width on phones, centres itself as the screen grows */
 .page {
@@ -100,12 +114,21 @@ p {
 }
 
 @media (min-width: 1000px) {
+  body {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-48) var(--space-24);
+  }
+
   .page {
-    max-width: 720px;
+    max-width: 760px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(17, 38, 61, 0.15);
   }
 
   .page__content {
-    padding: var(--space-32) var(--space-48);
+    padding: var(--space-48);
   }
 }
 
@@ -164,6 +187,7 @@ p {
 .btn--primary {
   background: var(--color-action-primary);
   color: var(--color-text-on-action);
+  width: 100%;
 }
 
 .btn--primary:hover {
@@ -174,4 +198,59 @@ p {
   background: transparent;
   color: var(--color-action-primary);
   border: 1px solid var(--color-border-default);
+}
+
+
+/* Muted body text (used for intros/subheadings across pages) */
+.text-muted {
+  color: var(--color-text-secondary);
+}
+
+/* "or" divider between form options */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+}
+
+.divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+
+.divider__label {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* Secondary and Google button styles (Primary already covered by .btn--primary) */
+.btn--outline {
+  background: var(--color-bg-surface);
+  color: var(--color-text-link);
+  border: 2px solid var(--color-action-primary);
+  width: 100%;
+}
+
+.btn--google {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.btn--google svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn--primary,
+.btn--outline,
+.btn--google {
+  height: 48px;
 }
