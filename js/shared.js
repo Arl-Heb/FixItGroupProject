@@ -40,7 +40,7 @@
     header.innerHTML =
       '<div class="site-header__left">' +
         backButton +
-        '<img src="../assets/logo/FixIt_logo_transparent.png" alt="FixIt" class="site-header__logo">' +
+        '<img src="../assets/logo/fixit-logo-white.svg" alt="FixIt" class="site-header__logo">' +
       '</div>' +
       '<button type="button" class="site-header__icon-btn" data-menu-open aria-haspopup="dialog" aria-label="Menu">' +
         ICON_MENU +

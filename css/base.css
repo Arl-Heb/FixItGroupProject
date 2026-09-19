@@ -21,7 +21,7 @@
   --color-text-primary: #1A2433;
   --color-text-secondary: #56657A;
   --color-text-link: #0073BD;
-  --color-text-disabled: #8A96A6;
+  --color-text-disabled: #6B7887;   /* darkened so placeholder text is readable */
   --color-text-on-action: #FFFFFF;
 
   /* Backgrounds & borders — the page background, card/surface colour, and
