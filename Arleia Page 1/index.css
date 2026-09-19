@@ -4,10 +4,6 @@
   main actions someone can take when they land on FixIt, this page needs to be good as one of the first pages
 */
 
-/* Wave shape below is Bradley's Background/Wave component - the exact vector path
-   exported from Figma. The path is drawn bottom-hugging (like the splash screen's
-   wave), so it's flipped 180deg below to sit at the top instead. */
-
 /* the navy header at the top — the wave inside it is what gives it its colour now, so no background here */
 .welcome-hero {
   position: relative;
@@ -19,25 +15,17 @@
   padding: 56px var(--space-24) var(--space-24);
 }
 
-/* holds the wave SVG. Figma positions this box past the header's own right/bottom
-   edge (left: 100%, top: 320px) and rotates it 180deg around ITS OWN top-left corner,
-   which is what pulls the correct slice of the curve back into view - rotating around
-   the header's centre instead (like a plain "flip it" would) crops the wrong part. */
+/* holds the wave SVG, stretched to fill the whole header behind the logo */
 .welcome-hero__wave {
   position: absolute;
-  left: 100%;
-  top: 320px;
-  width: 100%;
-  height: 420px;
-  transform-origin: top left;
-  transform: rotate(180deg);
+  inset: 0;
   z-index: -1;
 }
 
 .welcome-hero__wave svg {
   display: block;
   width: 100%;
-  height: 320px;
+  height: 100%;
 }
 
 /* keeps the logo sitting above the wave instead of behind it */
@@ -53,6 +41,14 @@
   gap: var(--space-16);
   padding: var(--space-24);
   padding-bottom: var(--space-32);
+}
+
+/* base.css's default h1 (28px) is smaller than this screen's Figma heading, which
+   wraps to two lines at this width - matching that size is what actually fills the
+   page out, rather than stretching or centring the layout to hide empty space */
+.welcome-content h1 {
+  font-size: 34px;
+  line-height: 42px;
 }
 
 .welcome-content__helper {
