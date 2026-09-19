@@ -1,16 +1,11 @@
-:root {
-  --surface: #f4f7fa;
-  --tagline: #56657a;
-}
-
-* { box-sizing: border-box; }
+/* colours and fonts come from css/base.css so this page matches the rest */
 
 html, body { min-height: 100%; margin: 0; }
 
 body {
   min-height: 100vh;
-  background: var(--surface);
-  font-family: Inter, Arial, sans-serif;
+  background: var(--color-bg-canvas);
+  font-family: var(--font-body);
 }
 
 .splash {
@@ -20,7 +15,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--color-bg-canvas);
 }
 
 .splash__wave {
@@ -53,7 +48,7 @@ body {
 
 .splash__intro p {
   margin: 16px 0 0;
-  color: var(--tagline);
+  color: var(--color-text-secondary);
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
@@ -135,4 +130,12 @@ body {
     font-size: 16px;
     line-height: 24px;
   }
+}
+
+/* skip link, so you do not have to wait out the timer */
+.splash__skip {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
 }

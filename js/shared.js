@@ -194,7 +194,7 @@
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
 
-    // the first bit of movement decides: scrolling the list, or pushing the menu away?
+    // the first bit of movement decides: scrolling the list, or pushing the menu away
     if (!decided) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       decided = true;

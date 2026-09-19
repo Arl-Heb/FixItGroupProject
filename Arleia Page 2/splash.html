@@ -12,11 +12,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="splash.css">
 </head>
 <body>
   <!-- Splash screen concept worked out together with Bradley -->
-  <main class="splash" aria-label="FixIt is loading">
+  <main class="splash">
+    <h1 class="visually-hidden">FixIt</h1>
     <!-- Bradley's Background/Wave component, exact vector path exported straight from Figma -->
     <div class="splash__wave" aria-hidden="true">
       <svg viewBox="0 0 390 470" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -69,6 +71,7 @@
     <section class="splash__loader" aria-live="polite">
       <div class="splash__dots" aria-hidden="true"><span></span><span></span><span></span></div>
       <p>Loading FixIt</p>
+      <a class="splash__skip" href="../Arleia Page 1/index.html">Continue</a>
     </section>
   </main>
   <script>

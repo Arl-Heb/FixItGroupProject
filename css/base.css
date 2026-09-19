@@ -212,6 +212,10 @@ p {
 /* Buttons — Georgia's Button component (sizes, 48px height, pill shape, padding),
    recoloured with Bradley's button colours. Shared base look every variant below builds on */
 .btn {
+  /* works on a <button> or an <a>, so links can look like buttons too */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 16px;
@@ -296,6 +300,7 @@ p {
 .btn--outline,
 .btn--google {
   height: 48px;
+  box-sizing: border-box;
 }
 
 /* ---- slide-out hamburger menu (shared by every page, code is in js/menu.js) ---- */
