@@ -1,72 +1,15 @@
 /*
   report-issue.html — step 1 of the report flow (pick an issue)
-  The cards, step tracker and warning box are Georgia's components
-  (ChoiceCard, ProgressStepper, Alert), using Bradley's colours.
+  The shared bits (step tracker, alerts, text fields, bottom bar) now live in
+  css/base.css so every step can use them. What is left here is only used
+  by this page.
+
+  The cards are Georgia's ChoiceCard component, using Bradley's colours.
   The issue icons are Bradley's vector symbols from the assets folder.
 */
 
-/* this screen sits on the grey-blue background, not white, so the white cards stand out */
-.page--canvas {
-  background: var(--color-bg-canvas);
-}
-
-/* main content - stacks everything with even gaps like Figma does */
-.report {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding-bottom: var(--space-32);
-}
-
-/* the gaps above do the spacing, so headings and paragraphs don't need their own */
-.report h1,
-.report p {
-  margin: 0;
-}
-
-/* hides text visually but screen readers still read it */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* ---- step tracker (Step 1 of 4) ---- */
-.progress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.progress__label {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.progress__track {
-  display: flex;
-  gap: var(--space-4);
-}
-
-/* each of the 4 little bars, grey until that step is done */
-.progress__bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-action-disabled);
-}
-
-.progress__bar--done {
-  background: var(--color-action-primary);
-}
-
 /* ---- issue choice cards ---- */
-/* fieldset needs its default border/padding stripped off */
+/* fieldset needs its default border and padding stripped off */
 .issue-options {
   display: flex;
   flex-direction: column;
@@ -183,43 +126,6 @@
   outline-offset: 2px;
 }
 
-/* ---- yellow warning box ---- */
-.alert {
-  display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-  padding: var(--space-16);
-  border-radius: var(--radius-sm);
-}
-
-.alert--warning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.alert__icon {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-}
-
-.alert__copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.alert__title {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-}
-
-.alert__message {
-  font-size: 16px;
-  line-height: 24px;
-}
-
 /* ---- urgent contacts: a plain text button that opens a list underneath ---- */
 .urgent__toggle {
   display: flex;
@@ -308,7 +214,7 @@
   color: var(--color-action-primary);
 }
 
-/* the 111 row gets the red-ish alert colours so it stands out from the rest */
+/* the 111 row gets the red alert colours so it stands out from the rest */
 .contact__tile--urgent {
   background: var(--color-error-bg);
   color: var(--color-error-text);
@@ -362,125 +268,4 @@
   .urgent__chevron {
     transition: none;
   }
-}
-
-/* ---- bottom bar that sticks to the bottom ---- */
-.bottom-bar {
-  position: sticky;
-  bottom: 0;
-  margin-top: auto;
-  display: flex;
-  padding: var(--space-12) var(--space-24) var(--space-24);
-  background: var(--color-bg-surface);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.continue-btn {
-  flex: 1;
-  height: 48px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 600;
-  background: var(--color-action-primary);
-  color: var(--color-text-on-action);
-  cursor: pointer;
-}
-
-.continue-btn:hover:not(:disabled) {
-  background: var(--color-action-hover);
-}
-
-/* greyed out until you actually pick an issue */
-.continue-btn:disabled {
-  background: var(--color-action-disabled);
-  color: var(--color-text-disabled);
-  cursor: not-allowed;
-}
-
-/* a bit more breathing room once the screen gets bigger */
-@media (min-width: 700px) {
-  .bottom-bar {
-    padding: var(--space-16) var(--space-32) var(--space-32);
-  }
-}
-
-@media (min-width: 1000px) {
-  .bottom-bar {
-    padding: var(--space-16) var(--space-48) var(--space-32);
-  }
-}
-
-/* ---- red version of the alert, for the "pick something" message ---- */
-.alert--error {
-  background: var(--color-error-bg);
-  color: var(--color-error-text);
-}
-
-/* ---- text box for describing an "Other" issue - Georgia's TextField ---- */
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.field__label {
-  display: flex;
-  gap: var(--space-4);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-/* the red star that means you have to fill it in */
-.field__required {
-  color: var(--color-error-text);
-}
-
-.field__input {
-  height: 48px;
-  padding: 0 12px;
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--color-text-primary);
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
-}
-
-.field__input::placeholder {
-  color: var(--color-text-disabled);
-}
-
-.field__input:focus {
-  outline: none;
-  border: 2px solid var(--color-border-focus);
-}
-
-/* turns red if you press Continue with it empty */
-.field__input.is-invalid {
-  border: 2px solid var(--color-error-text);
-}
-
-/* the small grey line under the box */
-.field__helper {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--color-text-secondary);
-}
-
-.field__helper--error {
-  color: var(--color-error-text);
-}
-
-.field__helper-icon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
 }
