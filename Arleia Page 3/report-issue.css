@@ -269,3 +269,113 @@
     transition: none;
   }
 }
+
+/* ---- the second list, shown when "Other community issue" is picked ---- */
+/* indented and lighter than the main cards, so it reads as a follow-up question */
+.other-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+.sub-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sub-options__title {
+  padding: 0 0 var(--space-8);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.sub-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 8px 12px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* the real radio is hidden but still there for keyboard and screen readers */
+.sub-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* smaller tile than the main cards, to show it sits under them */
+.sub-card__tile {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-action-primary);
+}
+
+.sub-card__tile svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sub-card__label {
+  flex: 1;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+
+.sub-card__tick {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-action-primary);
+  opacity: 0;
+}
+
+.sub-card__tick svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* picked one - padding drops 1px so the thicker border does not shift anything */
+.sub-card.is-selected {
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-action-primary);
+  padding: 7px 11px;
+}
+
+.sub-card.is-selected .sub-card__tile {
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+}
+
+.sub-card.is-selected .sub-card__tick {
+  opacity: 1;
+}
+
+/* blue ring only when you tab to it with the keyboard */
+.sub-card:has(.sub-card__input:focus-visible) {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

@@ -1,4 +1,7 @@
-<!-- Bradley's page -->
+<!--
+  Arleia's page
+  Log in. The form checks itself, but actually signing someone in needs the API in Mission X.
+-->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -15,36 +18,186 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="page">
+  <div class="page page--canvas">
 
-    <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
+    <!-- below builds the shared header, the logo, back arrow and menu -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content">
+    <main class="page__content page__stack">
 
-      <!-- ==============================================================
+      <!-- below is the heading and the line explaining why you would log in -->
+      <h1>Welcome back</h1>
+      <p>Log in to see your report history and Council replies.</p>
 
-           BRADLEY - YOUR WORK GOES IN HERE
+      <!-- below is the Google option. The "G" is Google's own logo, not from our Figma file -->
+      <button type="button" class="btn btn--google" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.9-2.26 5.35-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
 
-           Your design:  Figma > Person 3 screens - Bradley
-           Your styles:  login.css
+      <!-- below splits the Google option from the email one -->
+      <div class="divider">
+        <span class="divider__line"></span>
+        <span class="divider__label">or log in with email</span>
+        <span class="divider__line"></span>
+      </div>
 
-           Everything outside this block is shared with the team,
-           so you only ever need to work in here.
+      <!-- below is the message that appears when sign-in is not built yet -->
+      <div class="alert alert--info" id="signInNote" role="status" hidden>
+        <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+        <div class="alert__copy">
+          <p class="alert__title">Signing in comes in Mission X</p>
+          <p class="alert__message">Your details look right. Connecting to the accounts API is the next step.</p>
+        </div>
+      </div>
 
-           ============================================================== -->
+      <!-- below is the email box. The red star means it has to be filled in -->
+      <div class="field">
+        <label class="field__label" for="email">
+          Email address
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__box" id="emailBox">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="email" class="field__input" autocomplete="email" placeholder="name@example.com">
+        </div>
+        <p class="field__helper">The email you signed up with.</p>
+        <p class="field__helper field__helper--error" id="emailError" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <span id="emailErrorText">Please enter your email address.</span>
+        </p>
+      </div>
 
+      <!-- below is the password box, with a button to show or hide what you typed -->
+      <div class="field">
+        <label class="field__label" for="password">
+          Password
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__box" id="passwordBox">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="password" class="field__input" autocomplete="current-password" placeholder="Enter your password">
+          <button type="button" class="field__toggle" id="togglePassword" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p class="field__helper">At least 8 characters.</p>
+        <p class="field__helper field__helper--error" id="passwordError" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <span id="passwordErrorText">Please enter your password.</span>
+        </p>
+      </div>
 
+      <!-- below is the forgot password link -->
+      <a href="#" class="forgot-link">Forgot password?</a>
 
+      <!-- below is the checkbox for staying signed in -->
+      <label class="checkbox">
+        <input type="checkbox" id="keepSignedIn" class="checkbox__input">
+        <span class="checkbox__box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        <span class="checkbox__label">Keep me signed in on this device</span>
+      </label>
 
-      <!-- ==============================================================
-           END OF YOUR WORK
-           ============================================================== -->
-
+      <!-- below are the three ways out of this page -->
+      <button type="button" class="btn btn--primary" id="loginBtn">Log in</button>
+      <a href="../Bradley Page 4/create-account.html" class="btn btn--outline">Create an account</a>
+      <a href="../Arleia Page 3/report-issue.html" class="text-link-btn">Report without an account</a>
     </main>
   </div>
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+
+  <script>
+    // the bits of the page this code talks to
+    const email = document.getElementById("email");
+    const emailBox = document.getElementById("emailBox");
+    const emailError = document.getElementById("emailError");
+    const emailErrorText = document.getElementById("emailErrorText");
+    const password = document.getElementById("password");
+    const passwordBox = document.getElementById("passwordBox");
+    const passwordError = document.getElementById("passwordError");
+    const togglePassword = document.getElementById("togglePassword");
+    const loginBtn = document.getElementById("loginBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const signInNote = document.getElementById("signInNote");
+
+    // show or hide the password
+    togglePassword.addEventListener("click", function () {
+      const showing = password.type === "text";
+      password.type = showing ? "password" : "text";
+      togglePassword.setAttribute("aria-pressed", !showing);
+      togglePassword.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      password.focus();
+    });
+
+    // clear an error as soon as they start fixing it
+    email.addEventListener("input", function () {
+      emailError.hidden = true;
+      emailBox.classList.remove("is-invalid");
+    });
+
+    password.addEventListener("input", function () {
+      passwordError.hidden = true;
+      passwordBox.classList.remove("is-invalid");
+    });
+
+    // checks the form, then owns up that sign-in itself is not built yet
+    loginBtn.addEventListener("click", function () {
+      signInNote.hidden = true;
+      let firstProblem = null;
+
+      // an email with no @ and no dot is almost certainly a typo
+      const typed = email.value.trim();
+      if (!typed) {
+        emailErrorText.textContent = "Please enter your email address.";
+        emailError.hidden = false;
+        emailBox.classList.add("is-invalid");
+        firstProblem = email;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)) {
+        emailErrorText.textContent = "That does not look like an email address.";
+        emailError.hidden = false;
+        emailBox.classList.add("is-invalid");
+        firstProblem = email;
+      }
+
+      if (!password.value) {
+        passwordError.hidden = false;
+        passwordBox.classList.add("is-invalid");
+        if (!firstProblem) firstProblem = password;
+      }
+
+      if (firstProblem) {
+        firstProblem.focus();
+        return;
+      }
+
+      // everything checks out, so this is where the API will take over
+      signInNote.hidden = false;
+      signInNote.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    // same story for the Google option
+    googleBtn.addEventListener("click", function () {
+      signInNote.hidden = false;
+      signInNote.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  </script>
 </body>
 </html>

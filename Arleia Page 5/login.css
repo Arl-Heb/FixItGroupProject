@@ -1,2 +1,135 @@
-/* login.html — page-specific styles go here */
+/*
+  login.html — logging in
+  The shared bits (text fields, alerts, buttons) come from css/base.css.
+  What is below is only used by this page.
 
+  The checkbox is Georgia's Checkbox component, using Bradley's colours.
+*/
+
+/* ---- the "or log in with email" divider ---- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+}
+
+.divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+
+.divider__label {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+/* ---- the eye button inside the password box ---- */
+.field__toggle {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.field__toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* goes blue while the password is showing, so you can tell it is on */
+.field__toggle[aria-pressed="true"] {
+  color: var(--color-action-primary);
+}
+
+/* ---- forgot password link ---- */
+.forgot-link {
+  align-self: flex-start;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text-link);
+}
+
+/* ---- keep me signed in ---- */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  cursor: pointer;
+}
+
+/* the real checkbox is hidden but still there for keyboard and screen readers */
+.checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.checkbox__box {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-border-default);
+  border-radius: 6px;
+  color: var(--color-text-on-action);
+}
+
+/* tick is hidden until it is ticked */
+.checkbox__box svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+
+.checkbox__input:checked + .checkbox__box {
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+.checkbox__input:checked + .checkbox__box svg {
+  opacity: 1;
+}
+
+/* blue ring when you tab to it with the keyboard */
+.checkbox__input:focus-visible + .checkbox__box {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.checkbox__label {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+
+/* ---- the plain text link at the bottom ---- */
+.text-link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-link);
+  text-decoration: none;
+}
+
+.text-link-btn:hover {
+  text-decoration: underline;
+}

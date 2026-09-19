@@ -92,7 +92,7 @@
           '</ul>' +
           '<p class="menu__heading">Account</p>' +
           '<ul class="menu__list">' +
-            '<li><a class="menu__link" href="../Bradley Page 3/login.html">Log in</a></li>' +
+            '<li><a class="menu__link" href="../Arleia Page 5/login.html">Log in</a></li>' +
             '<li><a class="menu__link" href="../Bradley Page 4/create-account.html">Create an account</a></li>' +
           '</ul>' +
           '<p class="menu__heading">Help</p>' +
