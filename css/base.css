@@ -1,12 +1,15 @@
 /*
   base.css — shared styles for every FixIt page
   Colours, fonts, spacing and the shared header/button styles all come
-  from the group's Figma design system. See our figma document page that shows this
+  from the group's Figma design system. See our figma document page that shows this.
+  Component sizing/spacing/rounded corners are Georgia's component library (Button,
+  TextField, Checkbox, ChoiceCard, Alert, ProgressStepper, LocationPanel, NavigationHeader)
+  recoloured to our navy/blue palette, which is Bradley's.
 */
 
 :root {
-  /* Brand & action colours — the navy/blue palette used for headers, buttons and
-     links on every page. Change these here and it updates the whole site at once. */
+  /* Brand & action colours — Bradley's navy-to-blue gradient palette, used for headers,
+     buttons and links on every page. Change these here and it updates the whole site at once. */
   --color-brand-navy: #163A63;
   --color-brand-deep: #11263D;
   --color-brand-sky: #3FBBFF;
@@ -41,7 +44,7 @@
   --color-error-bg: #FFE8E8;
   --color-error-text: #B81F1F;
 
-  /* Spacing scale — standard gaps/padding sizes so spacing stays consistent
+  /* Spacing scale — from Georgia's component library, so spacing stays consistent
      instead of every page picking its own random numbers */
   --space-4: 4px;
   --space-8: 8px;
@@ -51,7 +54,7 @@
   --space-32: 32px;
   --space-48: 48px;
 
-  /* Corner radii — how rounded corners are on cards, buttons and pills,
+  /* Corner radii — Georgia's rounded-corner sizes for cards, buttons and pills,
      shared across the site */
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -146,7 +149,8 @@ p {
   }
 }
 
-/* Shared navy header: back arrow, logo, hamburger menu — matches the Figma NavigationHeader component (64px tall, gradient left to right) */
+/* Shared navy header: back arrow, logo, hamburger menu — Georgia's NavigationHeader
+   component (same layout/states), recoloured with Bradley's gradient (64px tall, left to right) */
 .site-header {
   position: relative;
   display: flex;
@@ -188,8 +192,8 @@ p {
   padding: var(--space-24);
 }
 
-/* Buttons — the shared base look (font, rounded pill shape, padding) that
-   every button variant below builds on */
+/* Buttons — Georgia's Button component (sizes, 48px height, pill shape, padding),
+   recoloured with Bradley's button colours. Shared base look every variant below builds on */
 .btn {
   font-family: var(--font-body);
   font-weight: 600;

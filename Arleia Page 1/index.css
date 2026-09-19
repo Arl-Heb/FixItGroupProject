@@ -4,6 +4,10 @@
   main actions someone can take when they land on FixIt, this page needs to be good as one of the first pages
 */
 
+/* Wave shape below is Bradley's Background/Wave component - the exact vector path
+   exported from Figma. The path is drawn bottom-hugging (like the splash screen's
+   wave), so it's flipped 180deg below to sit at the top instead. */
+
 /* the navy header at the top — the wave inside it is what gives it its colour now, so no background here */
 .welcome-hero {
   position: relative;
@@ -12,27 +16,35 @@
   overflow: hidden;
   display: flex;
   align-items: flex-start;
-  padding: var(--space-24);
+  padding: 56px var(--space-24) var(--space-24);
 }
 
-/* holds the wave SVG, stretched to fill the whole header behind the logo */
+/* holds the wave SVG. Figma positions this box past the header's own right/bottom
+   edge (left: 100%, top: 320px) and rotates it 180deg around ITS OWN top-left corner,
+   which is what pulls the correct slice of the curve back into view - rotating around
+   the header's centre instead (like a plain "flip it" would) crops the wrong part. */
 .welcome-hero__wave {
   position: absolute;
-  inset: 0;
+  left: 100%;
+  top: 320px;
+  width: 100%;
+  height: 420px;
+  transform-origin: top left;
+  transform: rotate(180deg);
   z-index: -1;
 }
 
 .welcome-hero__wave svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 320px;
 }
 
 /* keeps the logo sitting above the wave instead of behind it */
 .welcome-hero__logo {
   position: relative;
   z-index: 1;
-  height: 40px;
+  height: 56px;
 }
 
 .welcome-content {

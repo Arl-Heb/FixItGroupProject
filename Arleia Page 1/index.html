@@ -18,22 +18,24 @@
 <body>
   <div class="page">
     <header class="welcome-hero">
-      <!-- wave shape drawn as an SVG (not a background image) so the curve stays sharp at any size, as it was not working before -->
+      <!-- Bradley's Background/Wave component + gradient, exact vector drawn as an SVG
+           (not a background image) so the curve stays sharp at any size -->
       <div class="welcome-hero__wave" aria-hidden="true">
-        <svg viewBox="0 0 480 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0,0 L480,0 L480,90 A 260,260 0 0 1 220,300 L0,300 Z" fill="url(#welcome-wave-gradient)"/>
+        <svg viewBox="0 0 390 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M310.521 72.4503C392.773 88.6301 393.235 202.252 393.235 202.252L393.235 -99.9379L-3.23458 -99.9379L-3.23458 320C-3.23458 320 228.27 56.2706 310.521 72.4503Z" fill="url(#welcome-wave-gradient)"/>
           <defs>
-            <linearGradient id="welcome-wave-gradient" x1="0" y1="0" x2="480" y2="300" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#11263D"/>
-              <stop offset="55%" stop-color="#163A63"/>
-              <stop offset="100%" stop-color="#0073BD"/>
+            <linearGradient id="welcome-wave-gradient" x1="195" y1="219.868" x2="194.07" y2="-36.0265" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#11263D"/>
+              <stop offset="1" stop-color="#0073BD"/>
             </linearGradient>
           </defs>
         </svg>
       </div>
+      <!-- FixIt logo - shared asset from Figma (Components/Shared Design Tools > Icons & logos), same one everyone uses -->
       <img src="../assets/logo/FixIt_logo_transparent.png" alt="FixIt" class="welcome-hero__logo">
     </header>
     <main class="welcome-content">
+      <!-- Heading/intro wording adapted from Georgia's cover copy for this screen -->
       <h1>Spotted something that needs fixing?</h1>
       <p class="text-muted">A clear way to report an issue, confirm its location and understand what happens next.</p>
 
@@ -46,6 +48,8 @@
         <span class="divider__line"></span>
       </div>
 
+      <!-- Continue with Google - both Arleia and Bradley had this idea in their own designs.
+           The "G" logo itself is Google's own multi-colour mark, not from our Figma file -->
       <button type="button" class="btn btn--google" onclick="goToGoogle()">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
