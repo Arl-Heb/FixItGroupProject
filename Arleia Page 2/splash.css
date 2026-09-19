@@ -1,18 +1,23 @@
+/* colours we reuse everywhere on this page */
 :root {
   --surface: #f4f7fa;
   --tagline: #56657a;
 }
 
+/* makes width/height calculations include padding and border */
 * { box-sizing: border-box; }
 
+/* stop the page from having weird default gaps */
 html, body { min-height: 100%; margin: 0; }
 
+/* page background and default font */
 body {
   min-height: 100vh;
   background: var(--surface);
   font-family: Inter, Arial, sans-serif;
 }
 
+/* the main splash screen container */
 .splash {
   position: relative;
   isolation: isolate;
@@ -23,6 +28,7 @@ body {
   background: var(--surface);
 }
 
+/* the curved background image at the bottom of the splash screen */
 .splash::before {
   position: absolute;
   z-index: -1;
@@ -31,9 +37,10 @@ body {
   left: 0;
   height: 55%;
   content: "";
-  background: url("../assets/Background.svg") center top / 100% 100% no-repeat; 
+  background: url("../assets/Background.svg") center top / 100% 100% no-repeat;
 }
 
+/* wrapper for the logo + tagline at the top */
 .splash__intro {
   display: flex;
   flex-direction: column;
@@ -41,12 +48,14 @@ body {
   padding-top: 27.8vh;
 }
 
+/* the logo image */
 .splash__logo {
   display: block;
   width: min(62.3vw, 243px);
   height: auto;
 }
 
+/* the tagline text under the logo */
 .splash__intro p {
   margin: 16px 0 0;
   color: var(--tagline);
@@ -55,6 +64,7 @@ body {
   line-height: 24px;
 }
 
+/* the loading section pinned near the bottom of the screen */
 .splash__loader {
   position: absolute;
   bottom: 5.5%;
@@ -66,8 +76,10 @@ body {
   color: #fff;
 }
 
+/* row that holds the loading dots */
 .splash__dots { display: flex; gap: 8px; }
 
+/* each individual loading dot */
 .splash__dots span {
   width: 10px;
   height: 10px;
@@ -75,6 +87,7 @@ body {
   background: #fff;
 }
 
+/* the "loading..." text under the dots */
 .splash__loader p {
   margin: 11px 0 0;
   font-size: 14px;
@@ -82,50 +95,61 @@ body {
   line-height: 20px;
 }
 
+/* styles for tablet/desktop screens (768px and wider) */
 @media (min-width: 768px) {
+  /* centre the splash screen with a grey backdrop on bigger screens */
   body {
     display: flex;
     justify-content: center;
     background: #e1e6eb;
   }
 
+  /* keep the splash screen a fixed width and give it a shadow like a card */
   .splash {
     width: min(760px, 100%);
     box-shadow: 0 0 36px rgba(17, 38, 61, .08);
   }
 
+  /* adjust background image position for the bigger layout */
   .splash::before {
     top: 42%;
     height: 58%;
   }
 
+  /* less top spacing above the logo on bigger screens */
   .splash__intro {
     padding-top: 18vh;
   }
 
+  /* bigger logo on bigger screens */
   .splash__logo {
     width: min(300px, 28vw);
   }
 
+  /* bigger tagline text on bigger screens */
   .splash__intro p {
     margin-top: 20px;
     font-size: 18px;
     line-height: 28px;
   }
 
+  /* move loader a bit further up on bigger screens */
   .splash__loader {
     bottom: 7%;
   }
 
+  /* more space between dots on bigger screens */
   .splash__dots {
     gap: 10px;
   }
 
+  /* bigger dots on bigger screens */
   .splash__dots span {
     width: 12px;
     height: 12px;
   }
 
+  /* bigger loading text on bigger screens */
   .splash__loader p {
     margin-top: 14px;
     font-size: 16px;

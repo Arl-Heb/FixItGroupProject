@@ -1,11 +1,12 @@
 /*
   base.css — shared styles for every FixIt page
   Colours, fonts, spacing and the shared header/button styles all come
-  from the group's Figma design system.
+  from the group's Figma design system. See our figma document page that shows this
 */
 
 :root {
-  /* Brand & action colours */
+  /* Brand & action colours — the navy/blue palette used for headers, buttons and
+     links on every page. Change these here and it updates the whole site at once. */
   --color-brand-navy: #163A63;
   --color-brand-deep: #11263D;
   --color-brand-sky: #3FBBFF;
@@ -13,14 +14,15 @@
   --color-action-hover: #005A94;
   --color-action-disabled: #E4EAF0;
 
-  /* Text colours */
+  /* Text colours — used for headings, body copy and links across all pages */
   --color-text-primary: #1A2433;
   --color-text-secondary: #56657A;
   --color-text-link: #0073BD;
   --color-text-disabled: #8A96A6;
   --color-text-on-action: #FFFFFF;
 
-  /* Backgrounds & borders */
+  /* Backgrounds & borders — the page background, card/surface colour, and
+     border shades every page shares */
   --color-bg-canvas: #F4F7FA;
   --color-bg-surface: #FFFFFF;
   --color-bg-subtle: #E8F2FB;
@@ -28,7 +30,8 @@
   --color-border-subtle: #D0D9E3;
   --color-border-focus: #2163B0;
 
-  /* Message colours */
+  /* Message colours — for info/success/warning/error banners, e.g. form
+     validation messages or alerts, kept consistent on every page */
   --color-info-bg: #E3F2FF;
   --color-info-text: #2163B0;
   --color-success-bg: #EBF7F0;
@@ -38,7 +41,8 @@
   --color-error-bg: #FFE8E8;
   --color-error-text: #B81F1F;
 
-  /* Spacing scale */
+  /* Spacing scale — standard gaps/padding sizes so spacing stays consistent
+     instead of every page picking its own random numbers */
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -47,21 +51,24 @@
   --space-32: 32px;
   --space-48: 48px;
 
-  /* Corner radii */
+  /* Corner radii — how rounded corners are on cards, buttons and pills,
+     shared across the site */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  /* Fonts: Poppins for headings (matches the logo), Inter for everything else */
+  /* Fonts: Poppins for headings (matches the logo), Inter for everything else, came from Google */
   --font-heading: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
 }
 
+/* makes width/height calculations include padding and border, on every element, every page */
 * {
   box-sizing: border-box;
 }
 
+/* default page background, text colour and font — applies to every page that links this file */
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -69,6 +76,7 @@ body {
   background: var(--color-bg-canvas);
 }
 
+/* default heading look (font, weight, colour, spacing) shared by every page */
 h1, h2, h3 {
   font-family: var(--font-heading);
   font-weight: 600;
@@ -81,6 +89,7 @@ h1 { font-size: 28px; line-height: 36px; }
 h2 { font-size: 20px; line-height: 28px; font-family: var(--font-body); }
 h3 { font-size: 16px; line-height: 24px; font-family: var(--font-body); }
 
+/* default paragraph spacing and line height, used everywhere */
 p {
   margin: 0 0 var(--space-16);
   line-height: 1.5;
@@ -95,7 +104,9 @@ p {
 .text-helper   { font-family: var(--font-body); font-weight: 400; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
 .text-meta     { font-family: var(--font-body); font-weight: 600; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
 
-/* Page frame — full width on phones, centres itself as the screen grows */
+/* Page frame — the box every page's content sits inside. Full width on
+   phones, and centres itself with a max width as the screen gets bigger,
+   so every page resizes the same way without extra work */
 .page {
   width: 100%;
   max-width: 480px;
@@ -106,6 +117,7 @@ p {
   flex-direction: column;
 }
 
+/* on tablet-sized screens and up, widen the page frame and add a soft shadow */
 @media (min-width: 700px) {
   .page {
     max-width: 600px;
@@ -113,6 +125,8 @@ p {
   }
 }
 
+/* on desktop-sized screens, centre the page frame in the middle of the
+   browser window and give it rounded corners + a bigger shadow, like a card */
 @media (min-width: 1000px) {
   body {
     display: flex;
@@ -143,11 +157,13 @@ p {
   padding: 0 var(--space-16);
 }
 
+/* the FixIt logo inside the header, sized to fit the 64px bar */
 .site-header__logo {
   height: 32px;
   display: block;
 }
 
+/* the back arrow / hamburger menu buttons that sit either side of the header logo */
 .site-header__icon-btn {
   width: 44px;
   height: 44px;
@@ -160,17 +176,20 @@ p {
   cursor: pointer;
 }
 
+/* the icon (svg image) inside each header button */
 .site-header__icon-btn svg {
   width: 24px;
   height: 24px;
 }
 
+/* padding around the main content area below the header, on every page */
 .page__content {
   flex: 1;
   padding: var(--space-24);
 }
 
-/* Buttons */
+/* Buttons — the shared base look (font, rounded pill shape, padding) that
+   every button variant below builds on */
 .btn {
   font-family: var(--font-body);
   font-weight: 600;
@@ -184,16 +203,19 @@ p {
   text-decoration: none;
 }
 
+/* the main blue "call to action" button style, e.g. Sign In / Continue */
 .btn--primary {
   background: var(--color-action-primary);
   color: var(--color-text-on-action);
   width: 100%;
 }
 
+/* darker blue when hovering over the primary button */
 .btn--primary:hover {
   background: var(--color-action-hover);
 }
 
+/* a lower-emphasis button style with just an outline, no fill */
 .btn--secondary {
   background: transparent;
   color: var(--color-action-primary);
