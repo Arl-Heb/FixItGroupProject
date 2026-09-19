@@ -1,0 +1,243 @@
+/*
+  shared.js — the parts every FixIt page has in common
+
+  It builds the header and the slide-out menu for you, so your page file only
+  has to hold your own content. Styles for both live in css/base.css.
+
+  To use it on a page, you only need these two lines:
+      <header class="site-header" data-header></header>
+      <script src="../js/shared.js"></script>
+
+  Put data-header="guest" instead if you do not want a back arrow on that page.
+*/
+
+(function () {
+
+  /* ============================================================
+     1. THE HEADER  (back arrow, logo, hamburger)
+     ============================================================ */
+
+  const ICON_BACK =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>';
+
+  const ICON_MENU =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line>' +
+    '<line x1="3" y1="18" x2="21" y2="18"></line></svg>';
+
+  const ICON_CLOSE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+  const header = document.querySelector("[data-header]");
+
+  if (header) {
+    // "guest" leaves the back arrow off, anything else gets one
+    const backButton = header.dataset.header === "guest" ? "" :
+      '<button type="button" class="site-header__icon-btn" data-back aria-label="Back">' + ICON_BACK + '</button>';
+
+    header.innerHTML =
+      '<div class="site-header__left">' +
+        backButton +
+        '<img src="../assets/logo/FixIt_logo_transparent.png" alt="FixIt" class="site-header__logo">' +
+      '</div>' +
+      '<button type="button" class="site-header__icon-btn" data-menu-open aria-haspopup="dialog" aria-label="Menu">' +
+        ICON_MENU +
+      '</button>';
+  }
+
+  /* ============================================================
+     2. THE MENU  (built here so pages do not have to carry it)
+     ============================================================ */
+
+  // the help questions that open inside the menu
+  const HELP = [
+    ["What happens after I report something?",
+     "It goes to the Council with the location and photo you added. You can follow it under My reports."],
+    ["How long does it take?",
+     "Safety hazards get looked at first. Things like graffiti or a full bin usually take a bit longer."],
+    ["Do I need an account?",
+     "No. You can report as a guest. An account just lets you keep track of what you have sent."],
+    ["What if it is urgent?",
+     "Call 111 if anyone is in danger. For urgent Council hazards like flooding or a fallen tree, use the Council 24 hour line."]
+  ];
+
+  const ICON_CHEVRON =
+    '<svg class="faq__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+  let helpHtml = "";
+  HELP.forEach(function (item) {
+    helpHtml +=
+      '<div class="faq__item">' +
+        '<button type="button" class="faq__q" aria-expanded="false">' + item[0] + ICON_CHEVRON + '</button>' +
+        '<div class="faq__a"><div class="faq__a-inner"><p>' + item[1] + '</p></div></div>' +
+      '</div>';
+  });
+
+  document.body.insertAdjacentHTML("beforeend",
+    '<dialog class="menu" id="menu" aria-label="Menu">' +
+      '<div class="menu__scrim" data-menu-close></div>' +
+      '<div class="menu__panel">' +
+        '<div class="menu__top">' +
+          '<span class="menu__title">Menu</span>' +
+          '<button type="button" class="menu__close" data-menu-close aria-label="Close menu">' + ICON_CLOSE + '</button>' +
+        '</div>' +
+        '<nav class="menu__body">' +
+          '<ul class="menu__list">' +
+            '<li><a class="menu__link" href="../Arleia Page 1/index.html">Home</a></li>' +
+            '<li><a class="menu__link" href="../Arleia Page 3/report-issue.html">Report a problem</a></li>' +
+            '<li><a class="menu__link" href="../Bradley Page 2/my-reports.html">My reports</a></li>' +
+          '</ul>' +
+          '<p class="menu__heading">Account</p>' +
+          '<ul class="menu__list">' +
+            '<li><a class="menu__link" href="../Bradley Page 3/login.html">Log in</a></li>' +
+            '<li><a class="menu__link" href="../Bradley Page 4/create-account.html">Create an account</a></li>' +
+          '</ul>' +
+          '<p class="menu__heading">Help</p>' +
+          helpHtml +
+          '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="#">Privacy</a></p>' +
+        '</nav>' +
+      '</div>' +
+    '</dialog>');
+
+  /* ============================================================
+     3. MAKING IT ALL WORK
+     ============================================================ */
+
+  // the back arrow goes back a step, so it lands wherever you actually came from
+  document.querySelectorAll("[data-back]").forEach(function (control) {
+    control.addEventListener("click", function (event) {
+      if (window.history.length > 1) {
+        event.preventDefault();
+        window.history.back();
+        return;
+      }
+      // opened straight from the folder with no history, so head home instead
+      if (control.tagName !== "A") {
+        window.location.href = "../Arleia Page 1/index.html";
+      }
+    });
+  });
+
+  const menu = document.getElementById("menu");
+  if (!menu) return;
+
+  const panel = menu.querySelector(".menu__panel");
+
+  // the same curve the CSS uses, so the swipe and the animation feel like one thing
+  const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+  // people can turn animations off in their phone or computer settings
+  const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clearDrag() {
+    panel.style.transition = "";
+    panel.style.transform = "";
+  }
+
+  // open the menu and stop the page behind it scrolling
+  function openMenu() {
+    clearDrag();
+    menu.showModal();
+    document.body.style.overflow = "hidden";
+  }
+
+  // slide it shut first, then actually close it
+  function closeMenu() {
+    document.body.style.overflow = "";
+
+    if (noMotion) {
+      clearDrag();
+      menu.close();
+      return;
+    }
+
+    menu.classList.add("is-closing");
+    panel.addEventListener("animationend", function () {
+      menu.classList.remove("is-closing");
+      clearDrag();
+      menu.close();
+    }, { once: true });
+  }
+
+  document.querySelectorAll("[data-menu-open]").forEach(function (btn) {
+    btn.addEventListener("click", openMenu);
+  });
+
+  document.querySelectorAll("[data-menu-close]").forEach(function (btn) {
+    btn.addEventListener("click", closeMenu);
+  });
+
+  // Esc closes it - we take over so it still slides out instead of vanishing
+  menu.addEventListener("cancel", function (event) {
+    event.preventDefault();
+    closeMenu();
+  });
+
+  // swipe the drawer away with your finger, like a real app
+  let startX = 0, startY = 0, movedX = 0, dragging = false, decided = false;
+
+  panel.addEventListener("pointerdown", function (event) {
+    if (event.pointerType === "mouse") return;   // finger and pen only
+    startX = event.clientX;
+    startY = event.clientY;
+    movedX = 0;
+    dragging = true;
+    decided = false;
+  });
+
+  panel.addEventListener("pointermove", function (event) {
+    if (!dragging) return;
+
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+
+    // the first bit of movement decides: scrolling the list, or pushing the menu away?
+    if (!decided) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      decided = true;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragging = false;       // they are scrolling, leave them to it
+        return;
+      }
+    }
+
+    movedX = Math.max(0, dx);   // only let it move to the right
+    panel.style.transition = "none";
+    panel.style.transform = "translateX(" + movedX + "px)";
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+
+    if (movedX > 70) {
+      closeMenu();              // far enough, let it go from where their finger was
+    } else {
+      panel.style.transition = "transform 0.25s " + EASE;
+      panel.style.transform = "";   // not far enough, spring it back
+    }
+  }
+
+  panel.addEventListener("pointerup", endDrag);
+  panel.addEventListener("pointercancel", endDrag);
+
+  // help answers open and close inside the menu
+  document.querySelectorAll(".faq__q").forEach(function (question) {
+    question.addEventListener("click", function () {
+      const item = question.closest(".faq__item");
+      const isOpen = item.classList.toggle("is-open");
+      question.setAttribute("aria-expanded", isOpen);
+    });
+  });
+
+  // tick the page you are already on so you know where you are
+  const here = window.location.pathname.split("/").pop();
+  document.querySelectorAll(".menu__link").forEach(function (link) {
+    if (link.getAttribute("href").split("/").pop() === here) {
+      link.setAttribute("aria-current", "page");
+    }
+  });
+})();

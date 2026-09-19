@@ -61,9 +61,18 @@
   --radius-lg: 24px;
   --radius-pill: 999px;
 
+  /* Movement - this curve starts fast and settles gently, which is how
+     drawers and sheets move on a phone. Plain "ease" feels sluggish next to it. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Fonts: Poppins for headings (matches the logo), Inter for everything else, came from Google */
   --font-heading: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
+}
+
+/* anything with the hidden attribute stays hidden, even if a class below says display:flex */
+[hidden] {
+  display: none !important;
 }
 
 /* makes width/height calculations include padding and border, on every element, every page */
@@ -159,6 +168,14 @@ p {
   height: 64px;
   background: linear-gradient(90deg, var(--color-brand-deep) 0%, var(--color-action-primary) 100%);
   padding: 0 var(--space-16);
+}
+
+/* left side of the header - keeps the back arrow sitting next to the logo,
+   like the "Back" mode of Georgia's NavigationHeader */
+.site-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 /* the FixIt logo inside the header, sized to fit the 64px bar */
@@ -279,4 +296,270 @@ p {
 .btn--outline,
 .btn--google {
   height: 48px;
+}
+
+/* ---- slide-out hamburger menu (shared by every page, code is in js/menu.js) ---- */
+/* <dialog> gives us Esc to close and keyboard focus staying inside the menu for free.
+   The dialog itself is an invisible frame the same width as .page, so the menu slides
+   in INSIDE the phone screen instead of across the whole browser window. */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 480px;        /* same steps as .page so it lines up with the phone frame */
+  height: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+
+/* a dialog is hidden until it opens, so the layout only kicks in here */
+.menu[open] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* no browser dimming - we do our own inside the phone frame instead */
+.menu::backdrop {
+  background: transparent;
+}
+
+/* the dark layer, only over the phone screen */
+.menu__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 38, 61, 0.45);
+  animation: menu-fade-in 0.32s var(--ease-drawer);
+}
+
+/* the white drawer that slides in */
+.menu__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(300px, 85%);
+  background: var(--color-bg-surface);
+  will-change: transform;       /* hands the sliding to the graphics card so it stays smooth */
+  touch-action: pan-y;          /* up and down still scrolls, sideways is ours for the swipe */
+  animation: menu-slide-in 0.32s var(--ease-drawer);
+}
+
+/* closing is a touch quicker than opening, same as a phone does it */
+.menu.is-closing .menu__panel {
+  animation: menu-slide-out 0.24s var(--ease-drawer) forwards;
+}
+
+.menu.is-closing .menu__scrim {
+  animation: menu-fade-out 0.24s var(--ease-drawer) forwards;
+}
+
+@keyframes menu-slide-in {
+  from { transform: translateX(100%); }
+}
+
+@keyframes menu-slide-out {
+  to { transform: translateX(100%); }
+}
+
+@keyframes menu-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes menu-fade-out {
+  to { opacity: 0; }
+}
+
+/* title row with the X button */
+.menu__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-24);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.menu__title {
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--color-brand-navy);
+}
+
+.menu__close {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu__close svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* the scrolling part, in case the list gets long on a small phone */
+.menu__body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: var(--space-24);
+}
+
+.menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-12) var(--space-24);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.menu__link:hover {
+  background: var(--color-bg-subtle);
+}
+
+/* the page you are on gets a blue bar down the side */
+.menu__link[aria-current="page"] {
+  color: var(--color-text-link);
+  background: var(--color-bg-subtle);
+  box-shadow: inset 3px 0 0 var(--color-action-primary);
+}
+
+/* small grey label above each group of links */
+.menu__heading {
+  margin: 0;
+  padding: var(--space-16) var(--space-24) var(--space-4);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/* ---- help questions that open inside the menu ---- */
+.faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-12) var(--space-24);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  text-align: left;
+  color: var(--color-text-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.faq__q:hover {
+  background: var(--color-bg-subtle);
+}
+
+.faq__chevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.faq__item.is-open .faq__chevron {
+  transform: rotate(180deg);
+}
+
+/* same 0fr -> 1fr slide as the urgent contacts panel */
+.faq__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.2s ease, visibility 0.2s;
+}
+
+.faq__item.is-open .faq__a {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.faq__a-inner {
+  overflow: hidden;
+}
+
+.faq__a p {
+  margin: 0;
+  padding: 0 var(--space-24) var(--space-12);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+/* privacy line at the bottom of the menu */
+.menu__foot {
+  margin: 0;
+  padding: var(--space-16) var(--space-24) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.menu__foot a {
+  color: var(--color-text-link);
+}
+
+/* keep the menu frame in step with the page frame as the screen grows */
+@media (min-width: 700px) {
+  .menu {
+    max-width: 600px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .menu {
+    max-width: 760px;
+    padding-top: var(--space-48);   /* the page sits in a card with a gap above it */
+  }
+
+  .menu__scrim {
+    top: var(--space-48);
+  }
+
+  /* follows the rounded corner of the page card */
+  .menu__panel {
+    border-top-right-radius: var(--radius-lg);
+  }
+}
+
+/* skip the sliding for anyone who has animations turned off */
+@media (prefers-reduced-motion: reduce) {
+  .menu__panel,
+  .menu__scrim,
+  .menu.is-closing .menu__panel,
+  .menu.is-closing .menu__scrim {
+    animation: none;
+  }
+
+  .faq__a,
+  .faq__chevron {
+    transition: none;
+  }
 }

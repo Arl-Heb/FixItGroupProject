@@ -1,6 +1,6 @@
 <!--
   Arleia's page
-  This is the page you can make the issue cards clickable/highlighted on later, plus show a box for "Other".
+  Step 1 of the report flow - you pick what kind of issue it is, then Continue takes you to the location page.
 -->
 
 <!DOCTYPE html>
@@ -16,26 +16,319 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="page">
-    <header class="site-header">
-      <button type="button" class="site-header__icon-btn" aria-label="Back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <img src="../assets/logo/FixIt_logo_transparent.png" alt="FixIt" class="site-header__logo">
-      <button type="button" class="site-header__icon-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-    </header>
-    <main class="page__content">
-      <!-- Issue type choice cards (pothole, graffiti, streetlight, etc.), an "Other" option, and a continue button. -->
+  <div class="page page--canvas">
+
+    <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
+    <header class="site-header" data-header></header>
+
+    <main class="page__content report">
+
+      <!-- step tracker - Georgia's ProgressStepper, we are on step 1 of 4 -->
+      <div class="progress">
+        <p class="progress__label">Step 1 of 4 &middot; Issue</p>
+        <div class="progress__track">
+          <span class="progress__bar progress__bar--done"></span>
+          <span class="progress__bar"></span>
+          <span class="progress__bar"></span>
+          <span class="progress__bar"></span>
+        </div>
+      </div>
+
+      <h1>What needs fixing?</h1>
+      <p>Help look after our shared spaces. Choose the closest issue type.</p>
+
+      <!-- only turns up if you press Continue without picking anything -->
+      <div class="alert alert--error" id="issueError" role="alert" hidden>
+        <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+        <div class="alert__copy">
+          <p class="alert__title">Choose an issue type</p>
+          <p class="alert__message">Pick the closest match below so the Council knows what has been reported.</p>
+        </div>
+      </div>
+
+      <!-- the issue choices - Georgia's ChoiceCard, and the pictures below are Bradley's vector icons -->
+      <fieldset class="issue-options">
+        <legend class="visually-hidden">Choose an issue type</legend>
+
+        <label class="choice-card">
+          <input type="radio" name="issue" value="Graffiti" class="choice-card__input">
+          <span class="choice-card__tile">
+            <!-- these are pictures below - graffiti.svg drawn straight into the page so it can change colour -->
+            <svg viewBox="43.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M192 0l64 0c17.7 0 32 14.3 32 32l0 80-128 0 0-80c0-17.7 14.3-32 32-32zM64 256c0-53 43-96 96-96l128 0c53 0 96 43 96 96l0 208c0 26.5-21.5 48-48 48l-224 0c-26.5 0-48-21.5-48-48l0-208zm240 80a80 80 0 1 0 -160 0 80 80 0 1 0 160 0zM320 64a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM448 32a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm64 32a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM512 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM448 128a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
+          </span>
+          <span class="choice-card__copy">
+            <span class="choice-card__label">Graffiti</span>
+            <span class="choice-card__desc">Tags or paint on walls, signs or fences</span>
+          </span>
+          <span class="choice-card__radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </label>
+
+        <label class="choice-card">
+          <input type="radio" name="issue" value="Pothole or road damage" class="choice-card__input">
+          <span class="choice-card__tile">
+            <svg viewBox="125.8 196.9 247.3 247.3" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M261 233C269 233 277 240 277 249C277 258 269 266 260 266C258 266 256 265 254 264C254 265 253 266 252 267C252 268 253 269 255 272C264 279 262 286 261 295C260 301 259 305 258 312C262 320 265 323 267 334C268 337 269 339 269 343C273 346 279 349 283 352C286 344 295 347 297 340C300 333 306 331 317 330C318 329 320 330 322 331C336 356 350 382 364 407H267C267 401 269 396 270 389C270 387 272 385 273 379C275 376 277 371 277 368C279 362 281 362 281 359C278 356 271 353 267 350C262 352 255 349 254 344C254 341 253 344 254 343C250 340 241 334 237 332C242 343 243 344 243 364C244 375 245 386 245 398C250 400 256 401 260 405C262 409 255 407 252 408C244 408 235 407 227 407C225 399 224 391 222 383C220 375 219 368 218 361C218 361 218 361 219 361C219 359 219 357 219 355C216 349 206 333 203 328C201 341 196 354 188 363C178 372 168 380 158 389C153 392 158 398 160 402C162 404 164 405 165 407C158 410 148 407 145 400C141 393 137 387 135 381C146 379 150 368 157 361C158 359 168 349 169 347C170 347 170 347 171 348C173 347 174 346 175 345C179 338 176 331 179 324C180 316 182 308 186 301C184 300 184 298 182 301C180 303 173 296 172 294C171 291 174 289 176 286C178 281 179 277 179 271C181 261 187 251 196 246C200 244 205 243 209 243C220 244 231 249 241 255C243 256 243 256 244 254C244 252 244 251 244 249C244 240 252 233 261 233H261ZM206 262C201 262 195 263 194 268C191 276 189 284 186 291C187 292 190 298 191 293C197 284 201 273 208 265C210 263 207 261 206 262ZM243 295C238 299 234 303 231 309C228 312 232 318 233 321C238 324 247 329 255 335C255 335 257 336 255 333C252 327 246 320 244 316C244 311 243 300 243 295Z"/></svg>
+          </span>
+          <span class="choice-card__copy">
+            <span class="choice-card__label">Pothole or road damage</span>
+            <span class="choice-card__desc">Holes, cracks or uneven road</span>
+          </span>
+          <span class="choice-card__radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </label>
+
+        <label class="choice-card">
+          <input type="radio" name="issue" value="Broken streetlight" class="choice-card__input">
+          <span class="choice-card__tile">
+            <svg viewBox="-93.1 -21.1 570.2 570.2" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M292.9 384c7.3-22.3 21.9-42.5 38.4-59.9 32.7-34.4 52.7-80.9 52.7-132.1 0-106-86-192-192-192S0 86 0 192c0 51.2 20 97.7 52.7 132.1 16.5 17.4 31.2 37.6 38.4 59.9l201.7 0zM288 432l-192 0 0 16c0 44.2 35.8 80 80 80l32 0c44.2 0 80-35.8 80-80l0-16zM184 112c-39.8 0-72 32.2-72 72 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-66.3 53.7-120 120-120 13.3 0 24 10.7 24 24s-10.7 24-24 24z"/></svg>
+          </span>
+          <span class="choice-card__copy">
+            <span class="choice-card__label">Broken streetlight</span>
+            <span class="choice-card__desc">Not working or flickering</span>
+          </span>
+          <span class="choice-card__radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </label>
+
+        <label class="choice-card">
+          <input type="radio" name="issue" value="Rubbish or illegal dumping" class="choice-card__input">
+          <span class="choice-card__tile">
+            <svg viewBox="-23 -39 622.1 622.1" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M132.3 64L106.7 192 24 192c-13.3 0-24-10.7-24-24l0-4.1c0-2.6 .4-5.1 1.2-7.6L26.5 80.4C29.8 70.6 39 64 49.3 64l83 0zm23.4 128l25.6-128 82.7 0 0 128-108.3 0zM312 64l82.7 0 25.6 128-108.3 0 0-128zm131.7 0l83 0c10.3 0 19.5 6.6 22.8 16.4l25.3 75.9c.8 2.4 1.2 5 1.2 7.6l0 4.1c0 13.3-10.7 24-24 24l-82.7 0-25.6-128zM25.7 240l524.7 0c-.4 2.1-13.3 73.4-38.9 213.7-3 16.3-17.9 27.6-34.4 26.1S448 464.6 448 448l0-16-320 0 0 16c0 16.6-12.6 30.4-29.1 31.9S67.5 470 64.5 453.7C39 313.3 26 242.1 25.7 240z"/></svg>
+          </span>
+          <span class="choice-card__copy">
+            <span class="choice-card__label">Rubbish or illegal dumping</span>
+            <span class="choice-card__desc">Furniture, bags or waste left behind</span>
+          </span>
+          <span class="choice-card__radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </label>
+
+        <label class="choice-card">
+          <input type="radio" name="issue" value="Other community issue" class="choice-card__input">
+          <span class="choice-card__tile">
+            <svg viewBox="-17.9 14.1 483.8 483.8" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z"/></svg>
+          </span>
+          <span class="choice-card__copy">
+            <span class="choice-card__label">Other community issue</span>
+            <span class="choice-card__desc">Bins, playgrounds, drains, trees or trolleys</span>
+          </span>
+          <span class="choice-card__radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </label>
+      </fieldset>
+
+      <!-- only appears when "Other community issue" is picked - Georgia's TextField -->
+      <div class="field" id="otherBox" hidden>
+        <label class="field__label" for="otherDetail">
+          What is the issue?
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <input type="text" id="otherDetail" class="field__input" maxlength="80" placeholder="For example, a broken park bench">
+        <p class="field__helper">Briefly describe the issue (up to 80 characters).</p>
+        <p class="field__helper field__helper--error" id="otherError" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          Please describe the issue before continuing.
+        </p>
+      </div>
+
+      <!-- yellow warning box - Georgia's Alert component, warning tone -->
+      <div class="alert alert--warning">
+        <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+        <div class="alert__copy">
+          <p class="alert__title">Need urgent help?</p>
+          <p class="alert__message">Immediate danger? Call 111. For urgent Council hazards, use the Council contact page.</p>
+        </div>
+      </div>
+
+      <!-- urgent contacts open up right here on the page, so you don't lose the issue you picked -->
+      <div class="urgent" id="urgent">
+        <button type="button" class="urgent__toggle" id="urgentToggle" aria-expanded="false" aria-controls="urgentPanel">
+          <span>Urgent Council contacts</span>
+          <svg class="urgent__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="urgent__panel" id="urgentPanel">
+          <div class="urgent__inner">
+            <ul class="contact-list">
+
+              <li>
+                <a class="contact" href="tel:111">
+                  <span class="contact__tile contact__tile--urgent">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  </span>
+                  <span class="contact__copy">
+                    <span class="contact__label">Emergency &mdash; 111</span>
+                    <span class="contact__desc">Danger to life, fire, or a hazard blocking the road right now</span>
+                  </span>
+                  <svg class="contact__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+              </li>
+
+              <li>
+                <!-- swap this number for the real one before you demo it -->
+                <a class="contact" href="tel:+6439418999">
+                  <span class="contact__tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  </span>
+                  <span class="contact__copy">
+                    <span class="contact__label">Council 24 hour line</span>
+                    <span class="contact__desc">Flooding, fallen trees, burst pipes and road hazards</span>
+                  </span>
+                  <svg class="contact__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+              </li>
+
+              <li>
+                <!-- swap the # for the real Council page when you have it -->
+                <a class="contact" href="#">
+                  <span class="contact__tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </span>
+                  <span class="contact__copy">
+                    <span class="contact__label">Council website</span>
+                    <span class="contact__desc">Non-urgent forms, rubbish days and contact details</span>
+                  </span>
+                  <svg class="contact__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+              </li>
+            </ul>
+
+            <p class="urgent__note">FixIt reports are not watched around the clock, so please call for anything urgent.</p>
+          </div>
+        </div>
+      </div>
     </main>
+
+    <!-- bottom bar sticks to the bottom of the screen so Continue is always there -->
+    <div class="bottom-bar">
+      <button type="button" class="continue-btn" id="continueBtn">Continue</button>
+    </div>
   </div>
+
+  <script>
+    // grab the bits we need to talk to
+    const cards = document.querySelectorAll(".choice-card");
+    const radios = document.querySelectorAll(".choice-card__input");
+    const continueBtn = document.getElementById("continueBtn");
+    const issueError = document.getElementById("issueError");
+    const otherBox = document.getElementById("otherBox");
+    const otherInput = document.getElementById("otherDetail");
+    const otherError = document.getElementById("otherError");
+
+    const OTHER = "Other community issue";
+
+    // saving can be blocked in private browsing, so never let it break the page
+    function remember(key, value) {
+      try { sessionStorage.setItem(key, value); } catch (e) {}
+    }
+
+    function recall(key) {
+      try { return sessionStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    // whichever card is ticked right now, or null
+    function picked() {
+      return document.querySelector(".choice-card__input:checked");
+    }
+
+    // highlight the chosen card, and show the extra box only when it is needed
+    function updateChoice() {
+      const chosen = picked();
+
+      cards.forEach(function (card) {
+        card.classList.toggle("is-selected", card.querySelector(".choice-card__input").checked);
+      });
+
+      // the five options do not tell the Council much if you pick "Other"
+      otherBox.hidden = !(chosen && chosen.value === OTHER);
+
+      if (chosen) {
+        issueError.hidden = true;
+        remember("fixit-issue", chosen.value);
+      }
+    }
+
+    // this covers clicking AND arrow keys, because real radios fire change either way
+    radios.forEach(function (input) {
+      input.addEventListener("change", updateChoice);
+    });
+
+    // keep what they type, and drop the error as soon as they start fixing it
+    otherInput.addEventListener("input", function () {
+      remember("fixit-detail", otherInput.value);
+      if (otherInput.value.trim()) {
+        otherInput.classList.remove("is-invalid");
+        otherError.hidden = true;
+      }
+    });
+
+    // coming back from step 2? put their answers back the way they left them
+    function restore() {
+      const fromLink = new URLSearchParams(window.location.search).get("issue");
+      const saved = fromLink || recall("fixit-issue");
+
+      if (saved) {
+        radios.forEach(function (input) {
+          if (input.value === saved) input.checked = true;
+        });
+      }
+
+      otherInput.value = recall("fixit-detail") || "";
+      updateChoice();
+    }
+
+    restore();
+
+    // Continue checks the answers first, then carries them to step 2
+    continueBtn.addEventListener("click", function () {
+      const chosen = picked();
+
+      // nothing ticked - say why, and take them to the list
+      if (!chosen) {
+        issueError.hidden = false;
+        issueError.scrollIntoView({ behavior: "smooth", block: "center" });
+        radios[0].focus();
+        return;
+      }
+
+      // "Other" with nothing written is not much use to the Council
+      if (chosen.value === OTHER && !otherInput.value.trim()) {
+        otherError.hidden = false;
+        otherInput.classList.add("is-invalid");
+        otherInput.focus();
+        return;
+      }
+
+      let next = "../Arleia Page 4/report-location.html?issue=" + encodeURIComponent(chosen.value);
+      if (chosen.value === OTHER) {
+        next += "&detail=" + encodeURIComponent(otherInput.value.trim());
+      }
+      window.location.href = next;
+    });
+
+    // open and close the urgent contacts list without leaving the page
+    const urgent = document.getElementById("urgent");
+    const urgentToggle = document.getElementById("urgentToggle");
+
+    urgentToggle.addEventListener("click", function () {
+      const isOpen = urgent.classList.toggle("is-open");
+      urgentToggle.setAttribute("aria-expanded", isOpen);
+
+      // nudge the list into view if it opened below the fold
+      if (isOpen) {
+        urgent.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  </script>
+
+  <!-- shared header + menu code, leave this as is -->
+  <script src="../js/shared.js"></script>
 </body>
 </html>
