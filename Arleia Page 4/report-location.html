@@ -1,7 +1,7 @@
 <!--
   Arleia's page
   Step 2 of my part of the report flow - where the issue is.
-  The map itself is a placeholder for now, the real map API comes in Mission X.
+  The map itself is a placeholder for now, the real map API comes in Mission X, I have no time to do now.
 -->
 
 <!DOCTYPE html>
@@ -19,32 +19,28 @@
 <body>
   <div class="page page--canvas">
 
-    <!-- SECTION 1: the shared header (logo, back arrow, menu) - this one line builds it -->
+    <!-- below builds the shared header, the logo, back arrow and menu -->
     <header class="site-header" data-header></header>
 
     <main class="page__content page__stack">
 
-      <!-- SECTION 2: the step tracker, showing how far through the report you are -->
+      <!-- below shows how far through the report you are -->
       <div class="progress">
-        <p class="progress__label">Step 2 of 4 &middot; Location</p>
+        <p class="progress__label">Step 3 of 4 &middot; Location</p>
         <div class="progress__track">
           <span class="progress__bar progress__bar--done"></span>
           <span class="progress__bar progress__bar--done"></span>
-          <span class="progress__bar"></span>
+          <span class="progress__bar progress__bar--done"></span>
           <span class="progress__bar"></span>
         </div>
       </div>
 
-      <!-- carries the issue picked on step 1 across, so you can see the report building up.
-           Hidden if you landed here without picking one -->
-      <p class="issue-chip" id="issueChip" hidden></p>
-
-      <!-- SECTION 3: the page heading and the line explaining what to do -->
+      <!-- below is the heading and the line explaining what to do -->
       <h1>Where is the issue?</h1>
       <p>Confirm the exact spot so the team can find it.</p>
 
-      <!-- SECTION 4: the GPS button. It cannot find you yet, that needs the API in Mission X,
-           so for now it owns up to that instead of pretending -->
+      <!-- below is the GPS button. It cannot find you yet, that needs the API in
+           Mission X, so for now it owns up instead of pretending -->
       <button type="button" class="btn-locate" id="useLocationBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -63,14 +59,14 @@
         </div>
       </div>
 
-      <!-- SECTION 5: the "or search for an address" divider between the two ways of doing this -->
+      <!-- below splits the two ways of setting a location -->
       <div class="divider">
         <span class="divider__line"></span>
         <span class="divider__label">or search for an address</span>
         <span class="divider__line"></span>
       </div>
 
-      <!-- SECTION 6: the address box. The red star means it has to be filled in -->
+      <!-- below is the address box. The red star means it has to be filled in -->
       <div class="field">
         <label class="field__label" for="addressInput">
           Street address or landmark
@@ -90,7 +86,7 @@
         </p>
       </div>
 
-      <!-- SECTION 7: the map panel. This is Georgia's LocationPanel component -->
+      <!-- below is the map panel, Georgia's LocationPanel component -->
       <div class="location-panel">
         <p class="location-panel__title">Check the exact spot</p>
 
@@ -123,15 +119,9 @@
 
         <!-- confirms this is the right place. Stays off until there is an address to confirm -->
         <button type="button" class="btn-confirm" id="confirmBtn" disabled>Confirm this spot</button>
-
-        <!-- only shows if they try to continue without confirming -->
-        <p class="field__helper field__helper--error" id="confirmError" hidden>
-          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
-          Please confirm the spot is right before continuing.
-        </p>
       </div>
 
-      <!-- SECTION 8: an optional extra clue for whoever comes out to fix it -->
+      <!-- below is an optional extra clue for whoever comes out to fix it -->
       <div class="field">
         <label class="field__label" for="landmarkInput">Nearby landmark</label>
         <div class="field__box">
@@ -145,7 +135,7 @@
       </div>
     </main>
 
-    <!-- SECTION 9: the bottom bar, stuck to the bottom so Continue is always reachable -->
+    <!-- below sticks to the bottom so Continue is always reachable -->
     <div class="bottom-bar">
       <button type="button" class="continue-btn" id="continueBtn">Continue</button>
     </div>
@@ -158,18 +148,13 @@
     // the bits of the page this code talks to
     const useLocationBtn = document.getElementById("useLocationBtn");
     const gpsNote = document.getElementById("gpsNote");
-    const issueChip = document.getElementById("issueChip");
     const addressInput = document.getElementById("addressInput");
     const addressBox = document.getElementById("addressBox");
     const addressError = document.getElementById("addressError");
     const addressPreview = document.getElementById("addressPreview");
     const landmarkInput = document.getElementById("landmarkInput");
     const confirmBtn = document.getElementById("confirmBtn");
-    const confirmError = document.getElementById("confirmError");
     const continueBtn = document.getElementById("continueBtn");
-
-    // has the spot been confirmed? Continue waits until it has
-    let spotConfirmed = false;
 
     // saving can be blocked in private browsing, so never let it break the page
     function remember(key, value) {
@@ -178,14 +163,6 @@
 
     function recall(key) {
       try { return sessionStorage.getItem(key); } catch (e) { return null; }
-    }
-
-    // show what they picked on step 1, so the report visibly builds up as they go
-    const issue = new URLSearchParams(window.location.search).get("issue") || recall("fixit-issue") || "";
-
-    if (issue) {
-      issueChip.textContent = "Reporting: " + issue;
-      issueChip.hidden = false;
     }
 
     // the GPS button owns up instead of pretending - the real thing needs the API
@@ -203,10 +180,8 @@
       confirmBtn.disabled = !typed;
 
       // changing the address means the old confirmation no longer counts
-      spotConfirmed = false;
       confirmBtn.classList.remove("is-confirmed");
       confirmBtn.textContent = "Confirm this spot";
-      confirmError.hidden = true;
 
       if (typed) {
         addressError.hidden = true;
@@ -217,26 +192,14 @@
 
     addressInput.addEventListener("input", updateAddress);
 
-    // pressing Enter in the address box confirms the spot, like a normal form would
-    addressInput.addEventListener("keydown", function (event) {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      if (!confirmBtn.disabled) {
-        confirmBtn.click();
-        landmarkInput.focus();
-      }
-    });
-
     landmarkInput.addEventListener("input", function () {
       remember("fixit-landmark", landmarkInput.value);
     });
 
     // confirming just marks it as checked - no API needed for that bit
     confirmBtn.addEventListener("click", function () {
-      spotConfirmed = true;
       confirmBtn.classList.add("is-confirmed");
       confirmBtn.textContent = "Spot confirmed";
-      confirmError.hidden = true;
     });
 
     // coming back from another step? put their answers back the way they left them
@@ -248,9 +211,8 @@
 
     restore();
 
-    // Continue checks the answers, then carries them all to the next step
+    // Continue checks the address is there, then carries everything to the next step
     continueBtn.addEventListener("click", function () {
-      // no address at all
       if (!addressInput.value.trim()) {
         addressError.hidden = false;
         addressBox.classList.add("is-invalid");
@@ -258,13 +220,8 @@
         return;
       }
 
-      // address typed but never checked against the map
-      if (!spotConfirmed) {
-        confirmError.hidden = false;
-        confirmBtn.scrollIntoView({ behavior: "smooth", block: "center" });
-        confirmBtn.focus();
-        return;
-      }
+      // the issue picked back on step 1 rides along so nothing gets lost
+      const issue = new URLSearchParams(window.location.search).get("issue") || recall("fixit-issue") || "";
 
       const details = new URLSearchParams({
         issue: issue,

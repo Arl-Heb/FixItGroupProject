@@ -2,3 +2,7 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Screenshots and files downloaded from chat - never belong in the repo
+Claude outputs/
+*-screenshot.png
