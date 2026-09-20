@@ -139,3 +139,94 @@ body {
   font-weight: 600;
   color: #fff;
 }
+
+/* ---- desktop ----
+   From 1100px up the splash stops being a phone-sized card in the middle
+   of the screen and fills the window instead, with everything scaled up to
+   suit. None of this applies below 1100px. */
+@media (min-width: 1100px) {
+
+  /* below drops the grey surround and the card, so the screen is filled */
+  body {
+    display: block;
+    background: var(--color-bg-canvas);
+  }
+
+  .splash {
+    width: 100%;
+    box-shadow: none;
+  }
+
+  /* below lets the wave run the whole width of the window */
+  .splash__wave {
+    top: 38%;
+    height: 62%;
+  }
+
+  .splash__intro {
+    padding-top: 15vh;
+  }
+
+  .splash__logo {
+    width: min(420px, 32vw);
+  }
+
+  .splash__intro p {
+    margin-top: var(--space-24);
+    font-size: 22px;
+    line-height: 32px;
+  }
+
+  .splash__loader {
+    bottom: 9%;
+  }
+
+  .splash__dots span {
+    width: 14px;
+    height: 14px;
+  }
+
+  .splash__loader p {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+/* ---- the loading dots ----
+   Below makes the three dots pulse in turn so the screen looks like it is
+   doing something. Each dot starts a fraction later than the one before. */
+.splash__dots span {
+  animation: splash-pulse 1.4s ease-in-out infinite;
+}
+
+.splash__dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.splash__dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes splash-pulse {
+  0%, 80%, 100% { opacity: 0.35; transform: scale(0.8); }
+  40%           { opacity: 1;    transform: scale(1); }
+}
+
+/* below fades the logo and tagline in as the page opens */
+.splash__intro {
+  animation: splash-fade-in 0.6s ease-out both;
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* below turns all of that off for anyone who has animations
+   switched off in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .splash__dots span,
+  .splash__intro {
+    animation: none;
+  }
+}

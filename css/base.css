@@ -846,3 +846,82 @@ p {
     padding: var(--space-16) var(--space-48) var(--space-32);
   }
 }
+
+/* ---- desktop layout ----
+   Only applies from 1100px up, and only on pages whose <body> has the
+   supports-desktop class. Narrower windows, and any page without that
+   class, keep the phone layout exactly as it was.
+   Built from Figma > Person 1 screens - Arleia > Desktop */
+@media (min-width: 1100px) {
+
+  /* below turns the phone card into the whole window */
+  body.supports-desktop {
+    display: block;
+    padding: 0;
+    background: var(--color-bg-canvas);
+  }
+
+  body.supports-desktop .page {
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* below keeps the header bar full width but stops the logo drifting
+     to the far edge of a very wide monitor */
+  body.supports-desktop .site-header {
+    padding: 0 max(var(--space-24), calc((100% - 1392px) / 2));
+  }
+
+  /* below holds the reading column at 960px, the width used in the
+     desktop frames, so lines of text stay comfortable to read */
+  body.supports-desktop .page__content {
+    /* below stops the content stretching to fill the window, so the
+       Continue button sits under the form instead of at the very bottom */
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-24) var(--space-48);
+  }
+
+  /* below makes headings bigger, matching the desktop frames */
+  body.supports-desktop .page__stack h1 {
+    font-size: 40px;
+    line-height: 48px;
+  }
+
+  /* below slides the menu in from the edge of the window rather than
+     the edge of the phone card, since there is no card any more */
+  body.supports-desktop .menu {
+    max-width: none;
+    padding-top: 0;
+  }
+
+  body.supports-desktop .menu__scrim {
+    top: 0;
+  }
+
+  body.supports-desktop .menu__panel {
+    border-top-right-radius: 0;
+  }
+
+  /* below unsticks the bottom bar - there is no thumb to reach on a
+     monitor, so Continue sits at the end of the form instead */
+  body.supports-desktop .bottom-bar {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 var(--space-24) var(--space-48);
+    background: none;
+    border-top: 0;
+  }
+
+  body.supports-desktop .continue-btn {
+    flex: 0 0 auto;
+    width: 240px;
+  }
+}

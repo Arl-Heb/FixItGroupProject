@@ -379,3 +379,37 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
+
+/* ---- desktop ----
+   From 1100px up the issue cards sit three across, the way the
+   "Pick an issue - desktop" frame in Figma shows it. Below 1100px
+   none of this applies and they stay in one column. */
+@media (min-width: 1100px) {
+
+  /* below puts the five issue cards into three columns */
+  .issue-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-16);
+  }
+
+  /* below does the same for the extra options under "Other" */
+  .sub-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+
+  /* below stops the yellow box running the full width, leaving room
+     beside it the way the desktop frame does */
+  .alert--warning,
+  .urgent {
+    max-width: 696px;
+  }
+
+  /* below lines the contacts link up with the left of the page
+     rather than floating in the middle of a wide screen */
+  .urgent__toggle {
+    justify-content: flex-start;
+  }
+}

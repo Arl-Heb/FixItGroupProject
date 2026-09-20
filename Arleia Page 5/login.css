@@ -133,3 +133,14 @@
 .text-link-btn:hover {
   text-decoration: underline;
 }
+
+/* ---- desktop ----
+   There is no desktop frame for this screen in Figma, so it follows the
+   same rule as the others: the window goes full width, but a login form
+   stays narrow because a stretched-out form is harder to fill in. */
+@media (min-width: 1100px) {
+  body.supports-desktop .page__content {
+    max-width: 600px;
+    padding-top: var(--space-48);
+  }
+}

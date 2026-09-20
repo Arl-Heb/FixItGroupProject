@@ -35,6 +35,11 @@
   height: 56px;
 }
 
+/* hidden here, the desktop rules at the bottom of this file switch it on */
+.welcome-hero__tagline {
+  display: none;
+}
+
 .welcome-content {
   display: flex;
   flex-direction: column;
@@ -53,4 +58,65 @@
 
 .welcome-content__helper {
   text-align: center;
+}
+
+/* ---- desktop ----
+   From 1100px up this screen splits in two, the way the
+   "Welcome - desktop" frame in Figma shows it: brand on the left,
+   the things you can do on the right. Below 1100px none of this
+   applies and the phone layout is what shows. */
+@media (min-width: 1100px) {
+
+  /* below splits the window - 600px of brand, the rest for the actions */
+  .page--welcome {
+    display: grid;
+    grid-template-columns: 600px 1fr;
+  }
+
+  /* below drops the logo and tagline to the bottom of the blue panel */
+  .welcome-hero {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--space-16);
+    padding: var(--space-48) var(--space-48) 48px;
+  }
+
+  /* below turns the wave around so the blue ends up at the bottom of this
+     tall panel, behind the logo and tagline, the way the desktop frame has it */
+  .welcome-hero__wave svg {
+    transform: rotate(180deg);
+  }
+
+  /* below sizes the logo by its width instead of its height, so it scales
+     with the panel and keeps its proper shape rather than looking squashed */
+  .welcome-hero__logo {
+    width: min(460px, 88%);
+    height: auto;
+  }
+
+  /* below only shows on desktop - there is no room for it on a phone */
+  .welcome-hero__tagline {
+    display: block;
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    color: var(--color-text-on-action);
+  }
+
+  /* below centres the buttons in the right-hand panel */
+  .welcome-content {
+    max-width: 600px;
+    margin: 0 auto;
+    justify-content: center;
+    padding: var(--space-48);
+  }
+
+  .welcome-content h1 {
+    font-size: 48px;
+    line-height: 56px;
+  }
 }

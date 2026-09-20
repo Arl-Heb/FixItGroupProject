@@ -187,3 +187,19 @@
   background: var(--color-success-bg);
   border-color: var(--color-success-text);
 }
+
+/* ---- desktop ----
+   There is no desktop frame for this screen in Figma, so it follows the
+   same rule as the others: full-width window, but the form itself stays
+   narrow enough to read and fill in comfortably. */
+@media (min-width: 1100px) {
+  body.supports-desktop .page__content,
+  body.supports-desktop .bottom-bar {
+    max-width: 760px;
+  }
+
+  /* below gives the map placeholder a bit more room on a big screen */
+  .api-placeholder {
+    min-height: 260px;
+  }
+}

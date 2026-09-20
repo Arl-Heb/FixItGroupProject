@@ -17,8 +17,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
-<body>
-  <div class="page">
+<!-- supports-desktop switches on the wide-screen layout from 1100px up -->
+<body class="supports-desktop">
+  <div class="page page--welcome">
     <header class="welcome-hero">
       <!-- Bradley's Background/Wave shape, exported straight from Figma ("Copy as SVG"
            on the actual layer) - no rotation needed, this is the flattened final shape -->
@@ -35,6 +36,8 @@
       </div>
       <!-- FixIt logo - shared asset from Figma (Components/Shared Design Tools > Icons & logos), same one everyone uses -->
       <img src="../assets/logo/fixit-logo-white.svg" alt="FixIt" class="welcome-hero__logo">
+      <!-- below only shows on desktop, under the logo in the blue panel -->
+      <p class="welcome-hero__tagline">Let's clean up our city.</p>
     </header>
     <main class="welcome-content">
       <!-- Heading/intro wording adapted from Georgia's cover copy for this screen -->
