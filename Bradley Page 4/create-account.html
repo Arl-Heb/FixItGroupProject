@@ -14,13 +14,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
-<body>
-  <div class="page">
+<body class="supports-desktop">
+  <div class="page page--canvas">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content">
+    <main class="page__content page__stack">
 
       <!-- ==============================================================
 
@@ -33,9 +33,117 @@
            so you only ever need to work in here.
 
            ============================================================== -->
+          
+      <!-- below is the heading and the line explaining why users should create an account -->
+      <h1>Create Account</h1>
+      <p>View report updates and replies from the Council by reporting with an account.</p>
 
+      <!-- shown only after all the create account fields pass their checks -->
+      <div class="alert alert--info" id="createAccNote" role="status" hidden>
+        <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+        <div class="alert__copy">
+          <p class="alert__title">Creating an account comes in Mission X</p>
+          <p class="alert__message">Your details look right. Connecting to the accounts API is the next step.</p>
+        </div>
+      </div>
 
+      <!-- below is the full name field. Since it is optional, it does not have a red required star -->
+      <div class="field">
+        <label class="field__label" for="fullName">Full Name</label>
+        <div class="field__box">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <input type="text" id="fullName" name="fullName" class="field__input" autocomplete="name" placeholder="Enter your full name">
+        </div>
+      </div>
 
+      <!-- below is the email field. It is a required field for account creation -->
+      <div class="field">
+        <label class="field__label" for="email">
+          Email address
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__box" id="emailBox">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <input type="email" id="email" name="email" class="field__input" autocomplete="email" placeholder="name@example.com" aria-describedby="emailHelper emailError" required>
+        </div>
+        <p class="field__helper" id="emailHelper">For account access and report updates.</p>
+        <p class="field__helper field__helper--error" id="emailError" role="alert" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <span id="emailErrorText">Please enter your email address.</span>
+        </p>
+      </div>
+
+      <!-- below is the password and confirm password fields. These are required fields for account creation and can be shown or hidden -->
+      <div class="field">
+        <label class="field__label" for="password">
+          Password
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__box" id="passwordBox">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="password" name="password" class="field__input" autocomplete="new-password" placeholder="Create a password" minlength="8" aria-describedby="passwordHelper passwordError" required>
+          <button type="button" class="field__toggle" data-password-toggle="password" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p class="field__helper" id="passwordHelper">At least 8 characters.</p>
+        <p class="field__helper field__helper--error" id="passwordError" role="alert" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <span id="passwordErrorText">Please enter a password.</span>
+        </p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="confirmPassword">
+          Confirm Password
+          <span class="field__required" aria-hidden="true">*</span>
+        </label>
+        <div class="field__box" id="confirmPasswordBox">
+          <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input type="password" id="confirmPassword" name="confirmPassword" class="field__input" autocomplete="new-password" placeholder="Enter your password again" minlength="8" aria-describedby="confirmPasswordError" required>
+          <button type="button" class="field__toggle" data-password-toggle="confirmPassword" aria-label="Show confirmed password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p class="field__helper field__helper--error" id="confirmPasswordError" role="alert" hidden>
+          <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <span id="confirmPasswordErrorText">Please confirm your password.</span>
+        </p>
+      </div>
+
+      <!-- below is the pre-checked checkbox for receiving report updates through email -->
+      <label class="checkbox">
+        <input type="checkbox" id="receiveUpdates" name="receiveUpdates" class="checkbox__input" checked>
+        <span class="checkbox__box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </span>
+        <span class="checkbox__label">Receive report updates through email</span>
+      </label>
+
+      <!-- below are the three buttons at the bottom of this page --> 
+      <a href="#" class="text-link-btn">Read Privacy Notice</a>
+      <button type="button" class="btn btn--primary" id="createAccBtn">Create account</button>
+      <a href="../Arleia Page 5/login.html" class="btn btn--outline">Already have an account? Log in</a>
 
       <!-- ==============================================================
            END OF YOUR WORK
@@ -46,5 +154,116 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+
+  <script>
+    // the fields and error messages used by the create account checks
+    const email = document.getElementById("email");
+    const emailBox = document.getElementById("emailBox");
+    const emailError = document.getElementById("emailError");
+    const emailErrorText = document.getElementById("emailErrorText");
+    const password = document.getElementById("password");
+    const passwordBox = document.getElementById("passwordBox");
+    const passwordError = document.getElementById("passwordError");
+    const passwordErrorText = document.getElementById("passwordErrorText");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const confirmPasswordBox = document.getElementById("confirmPasswordBox");
+    const confirmPasswordError = document.getElementById("confirmPasswordError");
+    const confirmPasswordErrorText = document.getElementById("confirmPasswordErrorText");
+    const createAccBtn = document.getElementById("createAccBtn");
+    const createAccNote = document.getElementById("createAccNote");
+
+    // show or hide either password field
+    document.querySelectorAll("[data-password-toggle]").forEach(function (toggle) {
+      toggle.addEventListener("click", function () {
+        const passwordInput = document.getElementById(toggle.dataset.passwordToggle);
+        const isShowing = passwordInput.type === "text";
+
+        passwordInput.type = isShowing ? "password" : "text";
+        toggle.setAttribute("aria-pressed", String(!isShowing));
+        toggle.setAttribute("aria-label", isShowing ? "Show password" : "Hide password");
+        passwordInput.focus();
+      });
+    });
+
+    // clear an error as soon as they start fixing it
+    email.addEventListener("input", function () {
+      createAccNote.hidden = true;
+      emailError.hidden = true;
+      emailBox.classList.remove("is-invalid");
+      email.removeAttribute("aria-invalid");
+    });
+
+    password.addEventListener("input", function () {
+      createAccNote.hidden = true;
+      passwordError.hidden = true;
+      passwordBox.classList.remove("is-invalid");
+      password.removeAttribute("aria-invalid");
+    });
+
+    confirmPassword.addEventListener("input", function () {
+      createAccNote.hidden = true;
+      confirmPasswordError.hidden = true;
+      confirmPasswordBox.classList.remove("is-invalid");
+      confirmPassword.removeAttribute("aria-invalid");
+    });
+
+    // only check and show errors after Create account is clicked
+    createAccBtn.addEventListener("click", function () {
+      createAccNote.hidden = true;
+      let firstProblem = null;
+      const typedEmail = email.value.trim();
+
+      if (!typedEmail) {
+        emailErrorText.textContent = "Please enter your email address.";
+        emailError.hidden = false;
+        emailBox.classList.add("is-invalid");
+        email.setAttribute("aria-invalid", "true");
+        firstProblem = email;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
+        emailErrorText.textContent = "That does not look like an email address.";
+        emailError.hidden = false;
+        emailBox.classList.add("is-invalid");
+        email.setAttribute("aria-invalid", "true");
+        firstProblem = email;
+      }
+
+      if (!password.value) {
+        passwordErrorText.textContent = "Please enter a password.";
+        passwordError.hidden = false;
+        passwordBox.classList.add("is-invalid");
+        password.setAttribute("aria-invalid", "true");
+        if (!firstProblem) firstProblem = password;
+      } else if (password.value.length < 8) {
+        passwordErrorText.textContent = "Your password must be at least 8 characters.";
+        passwordError.hidden = false;
+        passwordBox.classList.add("is-invalid");
+        password.setAttribute("aria-invalid", "true");
+        if (!firstProblem) firstProblem = password;
+      }
+
+      if (!confirmPassword.value) {
+        confirmPasswordErrorText.textContent = "Please confirm your password.";
+        confirmPasswordError.hidden = false;
+        confirmPasswordBox.classList.add("is-invalid");
+        confirmPassword.setAttribute("aria-invalid", "true");
+        if (!firstProblem) firstProblem = confirmPassword;
+      } else if (confirmPassword.value !== password.value) {
+        confirmPasswordErrorText.textContent = "Your passwords do not match.";
+        confirmPasswordError.hidden = false;
+        confirmPasswordBox.classList.add("is-invalid");
+        confirmPassword.setAttribute("aria-invalid", "true");
+        if (!firstProblem) firstProblem = confirmPassword;
+      }
+
+      if (firstProblem) {
+        firstProblem.focus();
+        return;
+      }
+
+      // everything checks out, so this is where the API will take over
+      createAccNote.hidden = false;
+      createAccNote.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  </script>
 </body>
 </html>
