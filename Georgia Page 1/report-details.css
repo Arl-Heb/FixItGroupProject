@@ -1,2 +1,140 @@
-/* report-details.html — page-specific styles go here */
+/*
+  report-details.html
+  Georgia Page 1 — Step 3: Details
 
+  Shared layout, header, progress, field labels and bottom bar
+  come from ../css/base.css.
+*/
+
+
+/* ---- page intro ---- */
+
+.details-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.details-intro h1,
+.details-intro p {
+  margin: 0;
+}
+
+
+/* ---- form layout ---- */
+
+#detailsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+
+/* ---- description textarea ---- */
+
+.details-textarea {
+  width: 100%;
+  min-height: 124px;
+  padding: 12px;
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+
+  resize: vertical;
+}
+
+.details-textarea::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.details-textarea:focus {
+  outline: none;
+  border: 2px solid var(--color-border-focus);
+}
+
+
+/* ---- photo upload ---- */
+
+.photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+
+/* hide the browser's default file input visually,
+   but keep it available for accessibility */
+
+.photo-upload__input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+
+  border: 0;
+}
+
+
+/* custom upload box from Georgia's Figma design */
+
+.photo-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: var(--space-8);
+
+  width: 100%;
+  min-height: 92px;
+
+  padding: var(--space-16);
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+
+  color: var(--color-action-primary);
+  background: var(--color-bg-subtle);
+
+  border: 2px dashed var(--color-action-primary);
+  border-radius: var(--radius-sm);
+
+  cursor: pointer;
+}
+
+.photo-upload:hover {
+  background: var(--color-info-bg);
+}
+
+
+/* keyboard focus */
+
+.photo-field:has(.photo-upload__input:focus-visible) .photo-upload {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+
+/* plus icon */
+
+.photo-upload__plus {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 600;
+}
