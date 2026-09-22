@@ -15,12 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="page">
+  <div class="page page--canvas">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content">
+    <main class="page__content page__stack">
 
       <!-- ==============================================================
 
@@ -33,9 +33,57 @@
            so you only ever need to work in here.
 
            ============================================================== -->
+      <!-- below is a heading and line confirming the report has been sent, and thanking the user -->
+      <h1>Report Received</h1>
+      <p>Thank you for helping the community!</p>
 
+      <!-- summary of the report that was just sent with a reference number -->
+      <!-- reference number copy button will be made functional in Mission X -->
+      <section class="reference-card" aria-labelledby="reference-label">
+        <h3 class="reference-card__label" id="reference-label">Your reference number:</h3>
 
+        <div class="reference-card__number-row">
+          <p class="reference-card__number">FX–21728</p>
+          <button type="button" class="copy-link" aria-label="Copy reference number FX-21728">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="2" width="12" height="15" rx="2"></rect>
+              <path d="M16 17v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"></path>
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
 
+        <div class="reference-card__details">
+          <p>Graffiti</p>
+          <p>1 Kitchener Street, Auckland Central</p>
+          <p>Reported on 12 Sep 2026</p>
+        </div>
+      </section>
+
+      <!-- info on the three stages that follow after a report is sent -->
+      <section class="next-section" aria-labelledby="next-heading">
+        <h2 id="next-heading">What happens next?</h2>
+        <ol class="next-steps">
+          <li class="next-step">
+            <h3 class="next-step__title">Checked within two working days</h3>
+            <p>Council staff reviews your report and sends it to the right team.</p>
+          </li>
+          <li class="next-step">
+            <h3 class="next-step__title">Assigned to a crew</h3>
+            <p>The status of your report will now be in progress.</p>
+          </li>
+          <li class="next-step">
+            <h3 class="next-step__title">Fixed and closed</h3>
+            <p>We will inform you if there are any updates or further questions are needed.</p>
+          </li>
+        </ol>
+      </section>
+      
+      <!-- below are two buttons to navigate to My Reports or report another issue -->
+      <div class="report-actions">
+        <a href="../Bradley Page 2/my-reports.html" class="btn btn--primary">My Reports</a>
+        <a href="../Arleia Page 3/report-issue.html" class="btn btn--outline">Report another issue</a>
+      </div>
 
       <!-- ==============================================================
            END OF YOUR WORK
