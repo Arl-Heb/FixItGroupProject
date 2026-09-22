@@ -80,6 +80,13 @@
   box-sizing: border-box;
 }
 
+/* below always leaves room for the scrollbar, even while the menu has the page
+   behind it locked. Without this the scrollbar disappears as the menu opens and
+   the whole page jumps sideways, which looks like a stutter on a desktop screen */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* default page background, text colour and font — applies to every page that links this file */
 body {
   margin: 0;
