@@ -1,0 +1,116 @@
+/* view-report.html — report summary and progress styles */
+
+.report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.report-heading h1 {
+  margin: 0;
+}
+
+/* outlined report status */
+.report-status {
+  flex-shrink: 0;
+  min-width: 124px;
+  padding: 6px var(--space-16);
+  border: 1px solid var(--color-success-text);
+  border-radius: var(--radius-pill);
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+  font-weight: 600;
+  text-align: center;
+}
+
+.report-summary {
+  color: var(--color-brand-navy);
+}
+
+.report-summary p {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* additional information section, could include photo's provided by the user in Mission X*/
+.additional-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.additional-info h2,
+.progress-card > h2 {
+  margin: 0;
+  font-family: var(--font-label);
+  color: var(--color-brand-navy);
+}
+
+.additional-info p {
+  color: var(--color-brand-navy);
+}
+
+/* white outer card, consistent with the report cards on My Reports */
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.progress-card > h2 {
+  color: var(--color-text-primary);
+}
+
+/* nested card containing the most recent Council response */
+.council-update {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--color-bg-canvas);
+  border-radius: var(--radius-md);
+}
+
+.council-update__heading {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text-link);
+}
+
+.council-update__heading span::before {
+  content: " · ";
+  white-space: pre;
+}
+
+.report-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-history li {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--color-text-primary);
+}
+
+.report-history li span::before {
+  content: " · ";
+  white-space: pre;
+}
+
+/* fills the spare vertical space on taller screens */
+.add-information {
+  flex-shrink: 0;
+  margin-top: auto;
+}

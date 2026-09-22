@@ -1,0 +1,88 @@
+<!-- Bradley's page -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixIt - View Report</title>
+  <meta name="description" content="FixIt - report street and community issues to the Council.">
+  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="view-report.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="page page--canvas">
+
+    <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
+    <header class="site-header" data-header></header>
+
+    <main class="page__content page__stack">
+
+    <!-- ==============================================================
+
+        BRADLEY - YOUR CONTENT GOES HERE
+
+
+
+        Your design:  Figma > Person 3 screens - Bradley
+        Your styles:  view-report.css
+
+        Everything outside this block is shared with the team,
+        so you only ever need to work in here.
+
+        ============================================================== -->
+      <!-- the issue type and its current status -->
+      <div class="report-heading">
+        <h1>Pothole</h1>
+        <span class="report-status">Fixed</span>
+      </div>
+
+      <!-- summary information for this report -->
+      <div class="report-summary">
+        <p>FX-19346</p>
+        <p>25 Symonds Street, Auckland Central</p>
+        <p>Reported on 5 Sep 2026</p>
+      </div>
+
+      <section class="additional-info" aria-labelledby="additional-heading">
+        <h2 id="additional-heading">Additional Information</h2>
+        <p>It is in the area which connects Symonds Street to St Paul Street.</p>
+      </section>
+
+      <!-- progress history and the latest reply from the Council -->
+      <section class="progress-card" aria-labelledby="progress-heading">
+        <h2 id="progress-heading">Progress &amp; Council Replies</h2>
+
+        <article class="council-update">
+          <h3 class="council-update__heading">
+            <time datetime="2026-09-12">12 Sep</time>
+            <span>Reply from the Council:</span>
+          </h3>
+          <p>The pothole has been repaired.<br>Thank you for your help!</p>
+        </article>
+
+        <ol class="report-history" reversed>
+          <li><time datetime="2026-09-08">8 Sep</time><span>Maintenance scheduled</span></li>
+          <li><time datetime="2026-09-06">6 Sep</time><span>Assigned to Maintenance</span></li>
+          <li><time datetime="2026-09-05">5 Sep</time><span>Received by Council</span></li>
+        </ol>
+      </section>
+
+      <!-- add information button functionality will be added in Mission X-->
+      <button type="button" class="btn btn--outline add-information">Add Information</button>
+    
+    <!-- ==============================================================
+        END OF YOUR CONTENT
+        ============================================================== -->
+
+    </main>
+  </div>
+
+  <!-- shared header + menu code, leave this as is -->
+  <script src="../js/shared.js"></script>
+</body>
+</html>
