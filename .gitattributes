@@ -1,0 +1,4 @@
+# Keep line endings the same for everyone.
+# Without this, saving a file on Windows can rewrite every line to CRLF, and
+# git then shows the whole file as changed when nothing actually is.
+* text=auto eol=lf

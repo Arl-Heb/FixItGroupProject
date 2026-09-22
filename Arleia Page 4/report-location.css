@@ -8,17 +8,6 @@
 */
 
 /* ---- the little pill showing what they picked on step 1 ---- */
-.issue-chip {
-  align-self: flex-start;
-  padding: var(--space-4) var(--space-12);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--color-text-link);
-  background: var(--color-bg-subtle);
-  border-radius: var(--radius-pill);
-}
-
 /* ---- the blue "Use my current location" button with the GPS icon ---- */
 .btn-locate {
   display: flex;
@@ -44,26 +33,6 @@
 .btn-locate svg {
   width: 24px;
   height: 24px;
-}
-
-/* ---- the "or search for an address" divider ---- */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-}
-
-.divider__line {
-  flex: 1;
-  height: 1px;
-  background: var(--color-border-subtle);
-}
-
-.divider__label {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--color-text-secondary);
 }
 
 /* ---- the white "Check the exact spot" panel ---- */

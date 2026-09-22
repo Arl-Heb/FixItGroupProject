@@ -13,6 +13,41 @@
 
 (function () {
 
+  /* ---- carrying the report between steps ----
+     One place for the answers people type, so every page in the flow saves and
+     reads them the same way instead of inventing its own key names. It goes in
+     sessionStorage, which clears itself when the tab closes.
+     Saving can be blocked in private browsing, so nothing below is allowed to
+     throw and take the page down with it.
+
+         fixit.save("address", "12 Main Street")
+         fixit.get("address")    - the saved answer, or "" if there isn't one
+         fixit.all()             - every answer so far, as one object          */
+  const REPORT_KEY = "fixit-report";
+
+  function readReport() {
+    try {
+      return JSON.parse(sessionStorage.getItem(REPORT_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  window.fixit = {
+    save: function (field, value) {
+      const report = readReport();
+      report[field] = value;
+      try {
+        sessionStorage.setItem(REPORT_KEY, JSON.stringify(report));
+      } catch (e) {}
+    },
+    get: function (field) {
+      const value = readReport()[field];
+      return value === undefined || value === null ? "" : value;
+    },
+    all: readReport
+  };
+
   /* ============================================================
      1. THE HEADER  (back arrow, logo, hamburger)
      ============================================================ */

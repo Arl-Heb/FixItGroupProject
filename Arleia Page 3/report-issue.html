@@ -192,7 +192,7 @@
             <span class="field__required" aria-hidden="true">*</span>
           </label>
           <input type="text" id="otherDetail" class="field__input" maxlength="80" placeholder="For example, a broken park bench">
-          <p class="field__helper">Briefly describe the issue (up to 80 characters).</p>
+          <p class="field__helper" id="otherCount">Briefly describe the issue (up to 80 characters).</p>
           <p class="field__helper field__helper--error" id="otherError" hidden>
             <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
             Please describe the issue before continuing.
@@ -276,6 +276,10 @@
     </div>
   </div>
 
+  <!-- shared header + menu code, leave this as is. It has to come first,
+       because the code below uses fixit.save and fixit.get from it -->
+  <script src="../js/shared.js"></script>
+
   <script>
     // the bits of the page this code talks to
     const cards = document.querySelectorAll(".choice-card");
@@ -291,15 +295,6 @@
 
     const OTHER = "Other community issue";
     const SOMETHING_ELSE = "Something else";
-
-    // saving can be blocked in private browsing, so never let it break the page
-    function remember(key, value) {
-      try { sessionStorage.setItem(key, value); } catch (e) {}
-    }
-
-    function recall(key) {
-      try { return sessionStorage.getItem(key); } catch (e) { return null; }
-    }
 
     function picked() {
       return document.querySelector(".choice-card__input:checked");
@@ -322,7 +317,7 @@
 
       if (chosen) {
         issueError.hidden = true;
-        remember("fixit-issue", chosen.value);
+        fixit.save("issue", chosen.value);
       }
 
       updateSubChoice();
@@ -340,7 +335,7 @@
 
       if (sub) {
         otherTypeError.hidden = true;
-        remember("fixit-other-type", sub.value);
+        fixit.save("otherType", sub.value);
       }
     }
 
@@ -353,9 +348,21 @@
       input.addEventListener("change", updateSubChoice);
     });
 
+    // below counts down as they type, so running out of room is never a surprise
+    const otherCount = document.getElementById("otherCount");
+    const LIMIT = Number(otherInput.getAttribute("maxlength"));
+
+    function updateCount() {
+      const left = LIMIT - otherInput.value.length;
+      otherCount.textContent = left === LIMIT
+        ? "Briefly describe the issue (up to " + LIMIT + " characters)."
+        : left + " characters left.";
+    }
+
     // keep what they type, and drop the error as soon as they start fixing it
     otherInput.addEventListener("input", function () {
-      remember("fixit-detail", otherInput.value);
+      updateCount();
+      fixit.save("detail", otherInput.value);
       if (otherInput.value.trim()) {
         otherInput.classList.remove("is-invalid");
         otherError.hidden = true;
@@ -365,7 +372,7 @@
     // coming back from step 2? put their answers back the way they left them
     function restore() {
       const fromLink = new URLSearchParams(window.location.search).get("issue");
-      const saved = fromLink || recall("fixit-issue");
+      const saved = fromLink || fixit.get("issue");
 
       if (saved) {
         radios.forEach(function (input) {
@@ -373,14 +380,15 @@
         });
       }
 
-      const savedSub = recall("fixit-other-type");
+      const savedSub = fixit.get("otherType");
       if (savedSub) {
         subRadios.forEach(function (input) {
           if (input.value === savedSub) input.checked = true;
         });
       }
 
-      otherInput.value = recall("fixit-detail") || "";
+      otherInput.value = fixit.get("detail");
+      updateCount();
       updateChoice();
     }
 
@@ -445,8 +453,5 @@
       }
     });
   </script>
-
-  <!-- shared header + menu code, leave this as is -->
-  <script src="../js/shared.js"></script>
 </body>
 </html>

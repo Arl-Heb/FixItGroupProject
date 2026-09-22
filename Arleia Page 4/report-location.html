@@ -159,15 +159,6 @@
     const confirmBtn = document.getElementById("confirmBtn");
     const continueBtn = document.getElementById("continueBtn");
 
-    // saving can be blocked in private browsing, so never let it break the page
-    function remember(key, value) {
-      try { sessionStorage.setItem(key, value); } catch (e) {}
-    }
-
-    function recall(key) {
-      try { return sessionStorage.getItem(key); } catch (e) { return null; }
-    }
-
     // the GPS button owns up instead of pretending - the real thing needs the API
     useLocationBtn.addEventListener("click", function () {
       gpsNote.hidden = false;
@@ -189,14 +180,14 @@
       if (typed) {
         addressError.hidden = true;
         addressBox.classList.remove("is-invalid");
-        remember("fixit-address", typed);
+        fixit.save("address", typed);
       }
     }
 
     addressInput.addEventListener("input", updateAddress);
 
     landmarkInput.addEventListener("input", function () {
-      remember("fixit-landmark", landmarkInput.value);
+      fixit.save("landmark", landmarkInput.value);
     });
 
     // confirming just marks it as checked - no API needed for that bit
@@ -207,12 +198,19 @@
 
     // coming back from another step? put their answers back the way they left them
     function restore() {
-      addressInput.value = recall("fixit-address") || "";
-      landmarkInput.value = recall("fixit-landmark") || "";
+      addressInput.value = fixit.get("address");
+      landmarkInput.value = fixit.get("landmark");
       updateAddress();
     }
 
     restore();
+
+    // below puts the cursor in the address box on arrival, so there is one less
+    // tap. It only does it if the box is still empty, so coming back from a
+    // later step does not yank the page around
+    if (!addressInput.value) {
+      addressInput.focus({ preventScroll: true });
+    }
 
     // Continue checks the address is there, then carries everything to the next step
     continueBtn.addEventListener("click", function () {
@@ -224,7 +222,7 @@
       }
 
       // the issue picked back on step 1 rides along so nothing gets lost
-      const issue = new URLSearchParams(window.location.search).get("issue") || recall("fixit-issue") || "";
+      const issue = new URLSearchParams(window.location.search).get("issue") || fixit.get("issue") || "";
 
       const details = new URLSearchParams({
         issue: issue,
