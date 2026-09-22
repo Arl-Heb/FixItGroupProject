@@ -2,161 +2,197 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>FixIt - Issue Details</title>
-  <meta name="description" content="FixIt - report street and community issues to the Council.">
-  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+
+  <meta
+    name="description"
+    content="FixIt - report street and community issues to the Council."
+  >
+
+  <link
+    rel="icon"
+    href="../assets/logo/fixit-logo-navy.svg"
+    type="image/svg+xml"
+  >
+
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="report-details.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap"
+    rel="stylesheet"
+  >
 </head>
+
+
 <body class="supports-desktop">
+
   <div class="page page--canvas">
+
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content page__stack">
 
-           <!-- Georgia Page 1: Step 3 - Details -->
-
-
-<!-- Progress -->
-
-<div class="progress">
-
-  <p class="progress__label">
-    Step 3 of 4 &middot; Details
-  </p>
-
-  <div class="progress__track">
-    <span class="progress__bar progress__bar--done"></span>
-    <span class="progress__bar progress__bar--done"></span>
-    <span class="progress__bar progress__bar--done"></span>
-    <span class="progress__bar"></span>
-  </div>
-
-</div>
+    <main class="page__content">
 
 
-<!-- Page heading -->
-
-<div class="details-intro">
-
-  <h1>Tell us more</h1>
-
-  <p class="text-muted">
-    Describe what happened so the Council can understand the problem
-    and send it to the right team.
-  </p>
-
-</div>
+      <!-- ==============================================================
+           GEORGIA - YOUR WORK GOES IN HERE
+           ============================================================== -->
 
 
-<!-- Details form -->
-
-<form
-  id="detailsForm"
-  action="../Georgia Page 2/report-contact.html"
-  method="get"
->
+      <!-- Georgia Page 1: Step 3 - Details -->
 
 
-  <!-- What happened -->
-
-  <div class="field">
-
-    <label
-      class="field__label"
-      for="reportDescription"
-    >
-      What happened?
-    </label>
-
-    <textarea
-      id="reportDescription"
-      name="details"
-      class="details-textarea"
-      aria-describedby="detailsHelp"
-      placeholder="e.g. Large pothole beside the pedestrian crossing..."
-      required
-    ></textarea>
-
-    <p
-      class="field__helper"
-      id="detailsHelp"
-    >
-      Include anything that could help us identify or understand the issue.
-    </p>
-
-  </div>
+      <div class="details-page">
 
 
-  <!-- Add a photo -->
+        <!-- Progress -->
 
-  <div class="field photo-field">
+        <div class="progress">
 
-    <label
-      class="field__label"
-      for="reportPhoto"
-    >
-      Add a photo
-    </label>
+          <p class="progress__label">
+            Step 3 of 4 &middot; Details
+          </p>
 
-    <label
-      class="photo-upload"
-      for="reportPhoto"
-    >
+          <div class="progress__track">
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar"></span>
+          </div>
 
-      <span
-        class="photo-upload__plus"
-        aria-hidden="true"
-      >
-        +
-      </span>
-
-      <span>Choose a photo</span>
-
-    </label>
-
-    <input
-      class="photo-upload__input"
-      type="file"
-      id="reportPhoto"
-      name="photo"
-      aria-describedby="photoHelp"
-      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-    >
-
-    <p
-      class="field__helper"
-      id="photoHelp"
-    >
-      Optional &middot; JPG or PNG &middot; Max 10 MB
-    </p>
-
-  </div>
+        </div>
 
 
-</form>
+        <!-- Page heading -->
+
+        <div class="details-intro">
+
+          <h1>Tell us more</h1>
+
+          <p class="text-muted">
+            Describe what happened so the Council can understand the problem
+            and send it to the right team.
+          </p>
+
+        </div>
 
 
+        <!-- Details form -->
+
+        <form
+          id="detailsForm"
+          action="../Georgia Page 2/report-contact.html"
+          method="get"
+        >
 
 
+          <!-- What happened -->
+
+          <div class="field">
+
+            <label
+              class="field__label"
+              for="reportDescription"
+            >
+              What happened?
+            </label>
+
+            <textarea
+              id="reportDescription"
+              name="details"
+              class="details-textarea"
+              aria-describedby="detailsHelp"
+              placeholder="e.g. Large pothole beside the pedestrian crossing..."
+              required
+            ></textarea>
+
+            <p
+              class="field__helper"
+              id="detailsHelp"
+            >
+              Include anything that could help us identify or understand the issue.
+            </p>
+
+          </div>
+
+
+          <!-- Add a photo -->
+
+          <div class="field photo-field">
+
+            <label
+              class="field__label"
+              for="reportPhoto"
+            >
+              Add a photo
+            </label>
+
+            <label
+              class="photo-upload"
+              for="reportPhoto"
+            >
+
+              <span
+                class="photo-upload__plus"
+                aria-hidden="true"
+              >
+                +
+              </span>
+
+              <span>
+                Choose a photo
+              </span>
+
+            </label>
+
+            <input
+              class="photo-upload__input"
+              type="file"
+              id="reportPhoto"
+              name="photo"
+              aria-describedby="photoHelp"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            >
+
+            <p
+              class="field__helper"
+              id="photoHelp"
+            >
+              Optional &middot; JPG or PNG &middot; Max 10 MB
+            </p>
+
+          </div>
+
+
+        </form>
+
+
+      </div>
 
 
       <!-- ==============================================================
            END OF YOUR WORK
            ============================================================== -->
 
+
     </main>
 
-       <!-- Shared bottom action bar -->
+
+    <!-- Shared bottom action bar -->
+
     <div class="bottom-bar">
+
       <button
         type="submit"
         class="continue-btn"
@@ -164,12 +200,17 @@
       >
         Continue
       </button>
+
     </div>
 
 
   </div>
 
+
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+
+
 </body>
+
 </html>

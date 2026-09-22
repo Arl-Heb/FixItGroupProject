@@ -1,2 +1,122 @@
-/* report-contact.html — page-specific styles go here */
+/*
+  report-contact.html
+  Georgia Page 2 — Step 4: Contact details
 
+  Shared layout, header, progress, fields and bottom bar
+  come from ../css/base.css.
+*/
+
+
+/* ---- page layout ---- */
+
+.contact-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+
+/* ---- page intro ---- */
+
+.contact-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.contact-intro h1,
+.contact-intro p {
+  margin: 0;
+}
+
+
+/* ---- anonymous note ---- */
+
+.contact-anonymous {
+  padding: 10px 12px;
+
+  background: var(--color-info-bg);
+  border-radius: var(--radius-sm);
+
+  color: var(--color-border-focus);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.contact-anonymous p {
+  margin: 0;
+}
+
+
+/* ---- form layout ---- */
+
+#contactForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+
+/* ---- report updates ---- */
+
+.contact-updates {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+
+  min-height: 48px;
+  padding: 12px 0;
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+
+  cursor: pointer;
+}
+
+
+/* ---- checkbox ---- */
+
+.contact-updates__checkbox {
+  appearance: none;
+
+  width: 24px;
+  height: 24px;
+  margin: 0;
+
+  flex: 0 0 auto;
+
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-border-default);
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+.contact-updates__checkbox:checked {
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+.contact-updates__checkbox:checked::after {
+  content: "";
+
+  display: block;
+
+  width: 9px;
+  height: 5px;
+
+  margin: 6px 5px;
+
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+
+  transform: rotate(-45deg);
+}
+
+.contact-updates__checkbox:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

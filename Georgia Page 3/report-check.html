@@ -2,23 +2,44 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>FixIt - Review Your Report</title>
-  <meta name="description" content="FixIt - report street and community issues to the Council.">
-  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+
+  <meta
+    name="description"
+    content="FixIt - report street and community issues to the Council."
+  >
+
+  <link
+    rel="icon"
+    href="../assets/logo/fixit-logo-navy.svg"
+    type="image/svg+xml"
+  >
+
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="report-check.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap"
+    rel="stylesheet"
+  >
 </head>
+
+
 <body>
+
   <div class="page">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
+
 
     <main class="page__content">
 
@@ -26,8 +47,8 @@
 
            GEORGIA - YOUR WORK GOES IN HERE
 
-           Your design:  Figma > Person 2 screens - Georgia
-           Your styles:  report-check.css
+           Your design: Figma > Person 2 screens - Georgia
+           Your styles: report-check.css
 
            Everything outside this block is shared with the team,
            so you only ever need to work in here.
@@ -35,16 +56,225 @@
            ============================================================== -->
 
 
+      <!-- Georgia Page 3: Check your report -->
+
+
+      <div class="review-page">
+
+
+        <!-- Page heading -->
+
+        <div class="review-intro">
+
+          <h1>Check your report</h1>
+
+          <p class="text-muted">
+            Review the details below before sending them to the Council.
+          </p>
+
+        </div>
+
+
+        <!-- Report summary -->
+
+        <div class="review-summary">
+
+
+          <!-- Issue -->
+
+          <div class="summary-row">
+
+            <div class="summary-row__header">
+
+              <span class="summary-row__label">
+                Issue
+              </span>
+
+              <a
+                class="review-edit"
+                href="../Arleia Page 3/report-issue.html"
+              >
+                Edit
+              </a>
+
+            </div>
+
+            <p class="summary-row__value">
+              Graffiti / vandalism
+            </p>
+
+          </div>
+
+
+          <!-- Location -->
+
+          <div class="summary-row">
+
+            <div class="summary-row__header">
+
+              <span class="summary-row__label">
+                Location
+              </span>
+
+              <a
+                class="review-edit"
+                href="../Arleia Page 4/report-location.html"
+              >
+                Edit
+              </a>
+
+            </div>
+
+            <p class="summary-row__value">
+              1 Kitchener Street, Auckland Central
+            </p>
+
+          </div>
+
+
+          <!-- Details -->
+
+          <div class="summary-row">
+
+            <div class="summary-row__header">
+
+              <span class="summary-row__label">
+                Details
+              </span>
+
+              <a
+                class="review-edit"
+                href="../Georgia Page 1/report-details.html"
+              >
+                Edit
+              </a>
+
+            </div>
+
+            <p class="summary-row__value">
+              Graffiti on the wall beside the entrance.
+            </p>
+
+            <div class="review-attachment">
+              📎 1 photo attached
+            </div>
+
+          </div>
+
+
+          <!-- Contact -->
+
+          <div class="summary-row summary-row--last">
+
+            <div class="summary-row__header">
+
+              <span class="summary-row__label">
+                Contact
+              </span>
+
+              <a
+                class="review-edit"
+                href="../Georgia Page 2/report-contact.html"
+              >
+                Edit
+              </a>
+
+            </div>
+
+            <p class="summary-row__value">
+              Jessica · jessica@example.com
+            </p>
+
+          </div>
+
+
+        </div>
+
+
+        <!-- What happens next -->
+
+        <div class="review-next">
+
+          <div
+            class="review-next__icon"
+            aria-hidden="true"
+          >
+            i
+          </div>
+
+          <div class="review-next__copy">
+
+            <p class="review-next__title">
+              What happens next
+            </p>
+
+            <p>
+              After you send it, use your report reference to track progress.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- Confirmation -->
+
+        <form
+          id="reviewForm"
+          action="../Bradley Page 1/report-sent.html"
+          method="get"
+        >
+
+          <label class="review-confirmation">
+
+            <input
+              class="review-confirmation__checkbox"
+              type="checkbox"
+              name="confirmation"
+              required
+            >
+
+            <span>
+              I confirm these details are correct
+            </span>
+
+          </label>
+
+        </form>
+
+
+      </div>
+
+
+      <!-- Bottom action -->
+
+      <div class="bottom-bar">
+
+        <button
+          type="submit"
+          class="continue-btn"
+          form="reviewForm"
+        >
+          Send report
+        </button>
+
+      </div>
 
 
       <!-- ==============================================================
            END OF YOUR WORK
            ============================================================== -->
 
+
     </main>
+
   </div>
+
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+
+
 </body>
+
 </html>

@@ -2,49 +2,258 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>FixIt - Contact Details</title>
-  <meta name="description" content="FixIt - report street and community issues to the Council.">
-  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+
+  <meta
+    name="description"
+    content="FixIt - report street and community issues to the Council."
+  >
+
+  <link
+    rel="icon"
+    href="../assets/logo/fixit-logo-navy.svg"
+    type="image/svg+xml"
+  >
+
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="report-contact.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap"
+    rel="stylesheet"
+  >
 </head>
+
+
 <body>
+
   <div class="page">
+
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
+
     <main class="page__content">
 
+
       <!-- ==============================================================
-
            GEORGIA - YOUR WORK GOES IN HERE
-
-           Your design:  Figma > Person 2 screens - Georgia
-           Your styles:  report-contact.css
-
-           Everything outside this block is shared with the team,
-           so you only ever need to work in here.
-
            ============================================================== -->
 
 
+      <!-- Georgia Page 2: Step 4 - Contact details -->
+
+
+      <div class="contact-page">
+
+
+        <!-- Progress -->
+
+        <div class="progress">
+
+          <p class="progress__label">
+            Step 4 of 4 &middot; Contact
+          </p>
+
+          <div class="progress__track">
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar progress__bar--done"></span>
+            <span class="progress__bar progress__bar--done"></span>
+          </div>
+
+        </div>
+
+
+        <!-- Page heading -->
+
+        <div class="contact-intro">
+
+          <h1>How can we reach you?</h1>
+
+          <p class="text-muted">
+            Contact details are optional. Add them if you'd like updates
+            or if the Council needs more information.
+          </p>
+
+        </div>
+
+
+        <!-- Anonymous reporting note -->
+
+        <div class="contact-anonymous">
+
+          <p>
+            You can report anonymously — just leave these fields blank.
+          </p>
+
+        </div>
+
+
+        <!-- Contact form -->
+
+        <form
+          id="contactForm"
+          action="../Georgia Page 3/report-check.html"
+          method="get"
+        >
+
+
+          <!-- Name -->
+
+          <div class="field">
+
+            <label
+              class="field__label"
+              for="contactName"
+            >
+              Name
+            </label>
+
+            <input
+              class="field__input"
+              type="text"
+              id="contactName"
+              name="name"
+              placeholder="Your name"
+              autocomplete="name"
+              aria-describedby="nameHelp"
+            >
+
+            <p
+              class="field__helper"
+              id="nameHelp"
+            >
+              Optional
+            </p>
+
+          </div>
+
+
+          <!-- Email address -->
+
+          <div class="field">
+
+            <label
+              class="field__label"
+              for="contactEmail"
+            >
+              Email address
+            </label>
+
+            <input
+              class="field__input"
+              type="email"
+              id="contactEmail"
+              name="email"
+              placeholder="name@example.com"
+              autocomplete="email"
+              aria-describedby="emailHelp"
+            >
+
+            <p
+              class="field__helper"
+              id="emailHelp"
+            >
+              Optional &middot; Used for report updates
+            </p>
+
+          </div>
+
+
+          <!-- Phone number -->
+
+          <div class="field">
+
+            <label
+              class="field__label"
+              for="contactPhone"
+            >
+              Phone number
+            </label>
+
+            <input
+              class="field__input"
+              type="tel"
+              id="contactPhone"
+              name="phone"
+              placeholder="e.g. 021 123 4567"
+              autocomplete="tel"
+              aria-describedby="phoneHelp"
+            >
+
+            <p
+              class="field__helper"
+              id="phoneHelp"
+            >
+              Optional
+            </p>
+
+          </div>
+
+
+          <!-- Report updates -->
+
+          <label class="contact-updates">
+
+            <input
+              class="contact-updates__checkbox"
+              type="checkbox"
+              name="updates"
+              value="yes"
+            >
+
+            <span>
+              Send me updates about this report
+            </span>
+
+          </label>
+
+
+        </form>
+
+
+      </div>
+
+
+      <!-- Bottom action -->
+
+      <div class="bottom-bar">
+
+        <button
+          type="submit"
+          class="continue-btn"
+          form="contactForm"
+        >
+          Continue
+        </button>
+
+      </div>
 
 
       <!-- ==============================================================
            END OF YOUR WORK
            ============================================================== -->
 
+
     </main>
+
   </div>
+
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+
+
 </body>
+
 </html>
