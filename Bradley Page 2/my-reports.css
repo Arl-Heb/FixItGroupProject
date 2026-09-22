@@ -1,2 +1,132 @@
-/* my-reports.html — page-specific styles go here */
+/* my-reports.html — report list and card styles */
 
+.reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* white outer card containing one report */
+.report-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* notification design for unread updates on report cards */
+.notification-badge {
+  position: absolute;
+  top: -14px;
+  right: -8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-text-on-action);
+  background: var(--color-error-text);
+  border: 2px solid var(--color-bg-surface);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(17, 38, 61, 0.28);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.report-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.report-card__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+
+/* status design */
+.status {
+  flex-shrink: 0;
+  padding: 6px var(--space-12);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.status--fixed {
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+}
+
+.status--progress {
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+}
+
+.status--received {
+  color: var(--color-info-text);
+  background: var(--color-info-bg);
+}
+
+.report-card__details {
+  color: var(--color-text-secondary);
+}
+
+.report-card__details p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* dot separator between the reference number and address */
+.report-card__details p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-8);
+}
+
+.report-card__details p:first-child span + span::before {
+  content: "·";
+  margin-right: var(--space-8);
+}
+
+/* nested card containing the latest message from the Council */
+.council-reply {
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-bg-canvas);
+  border-radius: var(--radius-md);
+}
+
+.council-reply__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-link);
+}
+
+.council-reply p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.report-card__button {
+  flex-shrink: 0;
+}
+
+.report-card__button:hover {
+  cursor: pointer;
+  background: var(--color-bg-hover);
+}
