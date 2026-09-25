@@ -89,8 +89,16 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="addressInput" class="field__input" placeholder="Search for an address">
+          <input type="text" id="addressInput" class="field__input" placeholder="Search for an address"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addressList" autocomplete="off">
         </div>
+
+        <!-- below is the list of address suggestions. It only shows while typing,
+             and floats over the page so nothing else moves -->
+        <div class="suggest">
+          <ul class="suggest__list" id="addressList" role="listbox" aria-label="Address suggestions" hidden></ul>
+        </div>
+        <p class="visually-hidden" id="suggestStatus" role="status"></p>
         <p class="field__helper">You can enter a location without using GPS.</p>
         <p class="field__helper field__helper--error" id="addressError" hidden>
           <svg class="field__helper-icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
@@ -451,15 +459,154 @@
     addressInput.addEventListener("input", updateAddress);
 
     // once they finish typing (leave the box or press Enter) move the pin to match
-    addressInput.addEventListener("change", function () {
-      spotFromAddress(addressInput.value.trim());
+    /* ---- address suggestions while typing ----
+       Uses Photon, a free OpenStreetMap search made for suggest-as-you-type.
+       Nominatim (used for the pin) does not allow a request on every key press. */
+    const SUGGEST = "https://photon.komoot.io/api/";
+    const addressList = document.getElementById("addressList");
+    const suggestStatus = document.getElementById("suggestStatus");
+    let suggestions = [];
+    let active = -1;
+    let suggestTimer = null;
+    let suggestRequest = null;
+    let picked = "";            // the last suggestion chosen, so it is not looked up twice
+
+    // waits until they pause typing, then asks for up to 5 Auckland addresses
+    addressInput.addEventListener("input", function () {
+      clearTimeout(suggestTimer);
+      const text = addressInput.value.trim();
+      if (text.length < 3) {
+        closeSuggestions();
+        return;
+      }
+      suggestTimer = setTimeout(function () { getSuggestions(text); }, 300);
     });
 
-    addressInput.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        spotFromAddress(addressInput.value.trim());
+    async function getSuggestions(text) {
+      // a newer search replaces an older one that has not come back yet
+      if (suggestRequest) suggestRequest.abort();
+      suggestRequest = new AbortController();
+
+      const box = [AUCKLAND.west, AUCKLAND.south, AUCKLAND.east, AUCKLAND.north].join(",");
+      const url = SUGGEST + "?limit=5&lang=en&bbox=" + box +
+                  "&lat=" + START[0] + "&lon=" + START[1] + "&q=" + encodeURIComponent(text);
+      try {
+        const response = await fetch(url, { signal: suggestRequest.signal });
+        if (!response.ok) throw new Error("suggest failed");
+        const data = await response.json();
+
+        // turn each result into a short label and its spot, and drop repeats
+        const seen = {};
+        suggestions = [];
+        data.features.forEach(function (feature) {
+          const label = suggestLabel(feature.properties);
+          if (!label || seen[label]) return;
+          seen[label] = true;
+          suggestions.push({
+            label: label,
+            lat: feature.geometry.coordinates[1],
+            lng: feature.geometry.coordinates[0]
+          });
+        });
+        showSuggestions();
+      } catch (e) {
+        // no suggestions is fine, pressing Enter still searches like before
+        if (e.name !== "AbortError") closeSuggestions();
       }
+    }
+
+    // "12 Queen Street, Auckland Central" instead of the long version
+    function suggestLabel(p) {
+      const street = p.street ? [p.housenumber, p.street].filter(Boolean).join(" ") : "";
+      const first = p.name && p.name !== p.street ? p.name : street;
+      const area = p.district || p.locality || p.city || "";
+      return [first, first === street ? "" : street, area].filter(Boolean).join(", ");
+    }
+
+    function showSuggestions() {
+      active = -1;
+      addressInput.removeAttribute("aria-activedescendant");
+      if (!suggestions.length) {
+        closeSuggestions();
+        return;
+      }
+      addressList.innerHTML = "";
+      suggestions.forEach(function (item, i) {
+        const option = document.createElement("li");
+        option.className = "suggest__option";
+        option.id = "addressOption" + i;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.textContent = item.label;
+        // mousedown, not click, so the box does not lose focus first
+        option.addEventListener("mousedown", function (event) {
+          event.preventDefault();
+          pickSuggestion(i);
+        });
+        addressList.appendChild(option);
+      });
+      addressList.hidden = false;
+      addressInput.setAttribute("aria-expanded", "true");
+      suggestStatus.textContent = suggestions.length + " suggestions. Use the up and down arrows to choose.";
+    }
+
+    function closeSuggestions() {
+      addressList.hidden = true;
+      addressInput.setAttribute("aria-expanded", "false");
+      addressInput.removeAttribute("aria-activedescendant");
+      active = -1;
+    }
+
+    // highlights an option when moving through the list with the arrow keys
+    function highlight(i) {
+      const options = addressList.querySelectorAll(".suggest__option");
+      options.forEach(function (option, n) {
+        option.classList.toggle("is-active", n === i);
+        option.setAttribute("aria-selected", n === i ? "true" : "false");
+      });
+      active = i;
+      addressInput.setAttribute("aria-activedescendant", options[i].id);
+      options[i].scrollIntoView({ block: "nearest" });
+    }
+
+    // choosing one fills in the address and moves the pin straight there
+    function pickSuggestion(i) {
+      const item = suggestions[i];
+      picked = item.label;
+      setAddress(item.label);
+      placePin({ lat: item.lat, lng: item.lng });
+      closeSuggestions();
+    }
+
+    addressInput.addEventListener("keydown", function (event) {
+      const open = !addressList.hidden;
+
+      if (event.key === "ArrowDown" && open) {
+        event.preventDefault();
+        highlight((active + 1) % suggestions.length);
+      } else if (event.key === "ArrowUp" && open) {
+        event.preventDefault();
+        highlight(active <= 0 ? suggestions.length - 1 : active - 1);
+      } else if (event.key === "Escape" && open) {
+        closeSuggestions();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        if (open && active > -1) {
+          pickSuggestion(active);
+        } else {
+          closeSuggestions();
+          spotFromAddress(addressInput.value.trim());
+        }
+      }
+    });
+
+    addressInput.addEventListener("blur", closeSuggestions);
+
+    // once they finish typing (leave the box) move the pin to match, unless
+    // they picked a suggestion, which has already moved it
+    addressInput.addEventListener("change", function () {
+      const text = addressInput.value.trim();
+      if (text && text !== picked) spotFromAddress(text);
     });
 
     landmarkInput.addEventListener("input", function () {

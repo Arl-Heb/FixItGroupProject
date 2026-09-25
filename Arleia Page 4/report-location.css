@@ -35,6 +35,43 @@
   height: 24px;
 }
 
+/* ---- address suggestions under the search box ----
+   The list floats over the page, so nothing below it moves */
+.suggest {
+  position: relative;
+  height: 0;
+}
+
+.suggest__list {
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  right: 0;
+  z-index: 10;                    /* above the map */
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(17, 38, 61, 0.16);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.suggest__option {
+  padding: var(--space-12) var(--space-16);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.suggest__option:hover,
+.suggest__option.is-active {
+  background: var(--color-bg-subtle);
+}
+
 /* ---- the white "Check the exact spot" panel ---- */
 .location-panel {
   display: flex;
