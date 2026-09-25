@@ -1,7 +1,10 @@
 <!--
   Arleia's page
   Step 2 of the report flow - where the issue is.
-  The map itself is a placeholder for now, the real map API comes in Mission X, I have no time to do now.
+  Mission X: the live map is Leaflet with OpenStreetMap tiles, and the
+  "Use my current location" button uses the browser's Geolocation API.
+  OpenStreetMap's Nominatim service turns a pin into an address, and an
+  address into a pin.
 -->
 
 <!DOCTYPE html>
@@ -12,6 +15,9 @@
   <title>FixIt - Add Location</title>
   <meta name="description" content="FixIt - report street and community issues to the Council.">
   <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+  <!-- below is the map library, loaded before our own styles so ours win -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="report-location.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,8 +48,8 @@
       <h1>Where is the issue?</h1>
       <p>Confirm the exact spot so the team can find it.</p>
 
-      <!-- below is the GPS button. It cannot find you yet, that needs the API in
-           Mission X, so for now it owns up instead of pretending -->
+      <!-- below is the GPS button. It asks the browser where you are and drops
+           the pin there -->
       <button type="button" class="btn-locate" id="useLocationBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -57,8 +63,8 @@
       <div class="alert alert--info" id="gpsNote" role="status" hidden>
         <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
         <div class="alert__copy">
-          <p class="alert__title">Finding you is coming in Mission X</p>
-          <p class="alert__message">For now, type the street address below instead.</p>
+          <p class="alert__title" id="gpsNoteTitle"></p>
+          <p class="alert__message" id="gpsNoteMessage"></p>
         </div>
       </div>
 
@@ -93,20 +99,25 @@
       <div class="location-panel">
         <p class="location-panel__title">Check the exact spot</p>
 
-        <!-- ============================================================
-             THE MAP GOES HERE IN MISSION X
-             Right now this is just a blue box holding the space. The real
-             map API will sit in this exact spot, same size, so swapping it
-             in should not move anything else on the page.
-             ============================================================ -->
-        <div class="api-placeholder">
-          <svg class="api-placeholder__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <p class="api-placeholder__title">My API will go here for Mission X</p>
-          <p class="api-placeholder__note">A live map will show the pin and let you drag it to the right spot.</p>
+        <!-- below is the live map. The pin can be dragged, or tap anywhere on
+             the map to move it there. Keyboard users can use the address box
+             above instead, it moves the pin too -->
+        <div class="map" id="map" role="region" aria-label="Map of the issue location"></div>
+
+        <!-- yellow warning if the pin lands outside Auckland. It does not stop the
+             report, it just lets them know before they send it -->
+        <div class="alert alert--warning" id="areaNote" role="status" hidden>
+          <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+          <div class="alert__copy">
+            <p class="alert__title">This spot looks like it is outside Auckland</p>
+            <p class="alert__message">FixIt only covers the Auckland region. Check the pin is in the right place.</p>
+          </div>
         </div>
+
+        <!-- only shows if the map cannot load, e.g. no signal -->
+        <p class="map__fallback" id="mapFallback" hidden>
+          The map could not load. You can still type the address above.
+        </p>
 
         <!-- the address line under the map, which fills in as you type above -->
         <div class="address-row">
@@ -116,7 +127,7 @@
           </svg>
           <div class="address-row__copy">
             <p class="address-row__address" id="addressPreview">No location chosen yet</p>
-            <p class="address-row__hint">Once the map is in, you will be able to drag the pin.</p>
+            <p class="address-row__hint">Drag the pin, tap the map, or use the arrow keys on the pin to move it.</p>
           </div>
         </div>
 
@@ -126,7 +137,7 @@
 
       <!-- below is an optional extra clue for whoever comes out to fix it -->
       <div class="field">
-        <label class="field__label" for="landmarkInput">Nearby landmark</label>
+        <label class="field__label" for="landmarkInput">Nearby landmark (optional)</label>
         <div class="field__box">
           <svg class="field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -147,10 +158,16 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
 
+  <!-- below is the map library itself -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
   <script>
     // the bits of the page this code talks to
     const useLocationBtn = document.getElementById("useLocationBtn");
     const gpsNote = document.getElementById("gpsNote");
+    const gpsNoteTitle = document.getElementById("gpsNoteTitle");
+    const gpsNoteMessage = document.getElementById("gpsNoteMessage");
     const addressInput = document.getElementById("addressInput");
     const addressBox = document.getElementById("addressBox");
     const addressError = document.getElementById("addressError");
@@ -158,12 +175,245 @@
     const landmarkInput = document.getElementById("landmarkInput");
     const confirmBtn = document.getElementById("confirmBtn");
     const continueBtn = document.getElementById("continueBtn");
+    const mapFallback = document.getElementById("mapFallback");
 
-    // the GPS button owns up instead of pretending - the real thing needs the API
-    useLocationBtn.addEventListener("click", function () {
+    const BUTTON_TEXT = useLocationBtn.innerHTML;
+
+    // where the map and pin start - right on the "Auckland" name on the map,
+    // the same city as the rest of the project. The starting pin is only a
+    // place to begin, so the address box stays empty until they move it
+    const START = [-36.8521, 174.7632];
+
+    // a box around the Auckland region (west, north, east, south), used to
+    // search Auckland first and to spot a pin that has landed outside it
+    const AUCKLAND = { west: 174.15, north: -35.85, east: 175.6, south: -37.45 };
+
+    function inAuckland(lat, lng) {
+      return lat <= AUCKLAND.north && lat >= AUCKLAND.south &&
+             lng >= AUCKLAND.west && lng <= AUCKLAND.east;
+    }
+
+    const areaNote = document.getElementById("areaNote");
+
+    // Nominatim is OpenStreetMap's free address lookup. It asks for no more than
+    // one request a second, so we only look things up when someone finishes
+    // typing or moves the pin, never on every key press
+    const LOOKUP = "https://nominatim.openstreetmap.org";
+
+    // the coloured message under the GPS button, used for every GPS state
+    function showNote(tone, title, message) {
+      gpsNote.className = "alert alert--" + tone;
+      gpsNoteTitle.textContent = title;
+      gpsNoteMessage.textContent = message;
       gpsNote.hidden = false;
-      addressInput.focus();
+    }
+
+    /* ---- the map ---- */
+    let map = null;
+    let pin = null;
+
+    // if Leaflet did not load (no signal, blocked) the rest of the page still works
+    if (window.L) {
+      map = L.map("map", { scrollWheelZoom: false }).setView(START, 12);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+
+      // tapping the map moves the pin there
+      map.on("click", function (event) {
+        placePin(event.latlng, { lookUp: true });
+      });
+
+      // the starting pin, ready to be dragged. Nothing is saved until they move it
+      makePin(START[0], START[1]);
+        } else {
+      document.getElementById("map").hidden = true;
+      mapFallback.hidden = false;
+    }
+
+    // the pin only gets made the first time they choose a spot
+    function makePin(lat, lng) {
+      pin = L.marker([lat, lng], {
+        draggable: true,
+        keyboard: true,
+        title: "Issue location. Drag it, or use the arrow keys to move it",
+        alt: "Issue location pin"
+      }).addTo(map);
+
+      // dropping the pin somewhere new looks up the address for that spot
+      pin.on("dragend", function () {
+        placePin(pin.getLatLng(), { lookUp: true });
+      });
+
+      // keyboard users can move the pin too: tab to it, then use the arrow keys.
+      // Each press nudges it a few metres, and the address updates once they stop
+      let nudgeTimer = null;
+      pin.getElement().addEventListener("keydown", function (event) {
+        const step = 0.00005;
+        const moves = { ArrowUp: [step, 0], ArrowDown: [-step, 0], ArrowLeft: [0, -step], ArrowRight: [0, step] };
+        const move = moves[event.key];
+        if (!move) return;
+        event.preventDefault();
+
+        const here = pin.getLatLng();
+        pin.setLatLng([here.lat + move[0], here.lng + move[1]]);
+        map.panTo(pin.getLatLng());
+
+        clearTimeout(nudgeTimer);
+        nudgeTimer = setTimeout(function () {
+          placePin(pin.getLatLng(), { lookUp: true });
+        }, 600);
+      });
+    }
+
+    // moves the pin, saves the spot, and (if asked) fills in the address for it
+    function placePin(latlng, options) {
+      const lat = Number(latlng.lat.toFixed(6));
+      const lng = Number(latlng.lng.toFixed(6));
+
+      fixit.save("lat", lat);
+      fixit.save("lng", lng);
+
+      // a gentle heads-up if it is outside Auckland, but they can still carry on
+      areaNote.hidden = inAuckland(lat, lng);
+
+      if (map) {
+        if (pin) {
+          pin.setLatLng([lat, lng]);
+        } else {
+          makePin(lat, lng);
+        }
+        map.setView([lat, lng], Math.max(map.getZoom(), 17));
+      }
+
+      if (options && options.lookUp) {
+        addressFromSpot(lat, lng);
+      }
+    }
+
+    // pin -> address. If the lookup fails the pin still counts, we just show the coordinates
+    async function addressFromSpot(lat, lng) {
+      addressPreview.textContent = "Finding the address...";
+      try {
+        const response = await fetch(LOOKUP + "/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng);
+        if (!response.ok) throw new Error("lookup failed");
+        const place = await response.json();
+        setAddress(shortAddress(place) || lat + ", " + lng);
+      } catch (e) {
+        setAddress(lat + ", " + lng);
+      }
+    }
+
+    // address -> pin, used when someone types an address and moves on
+    async function spotFromAddress(text) {
+      if (!map || !text) return;
+      try {
+        // look inside Auckland first, so "Queen Street" finds the Auckland one
+        const box = [AUCKLAND.west, AUCKLAND.north, AUCKLAND.east, AUCKLAND.south].join(",");
+        const base = LOOKUP + "/search?format=jsonv2&limit=1&countrycodes=nz&q=" + encodeURIComponent(text);
+        let response = await fetch(base + "&viewbox=" + box + "&bounded=1");
+        if (!response.ok) throw new Error("lookup failed");
+        let results = await response.json();
+
+        // nothing in Auckland? try the rest of New Zealand, and the warning will show
+        if (!results.length) {
+          response = await fetch(base);
+          if (!response.ok) throw new Error("lookup failed");
+          results = await response.json();
+        }
+
+        if (results.length) {
+          placePin({ lat: Number(results[0].lat), lng: Number(results[0].lon) });
+        }
+      } catch (e) {
+        // not finding it is fine, the typed address still goes with the report
+      }
+    }
+
+    // Nominatim gives a very long address, this keeps the parts a person would say
+    function shortAddress(place) {
+      const a = place.address || {};
+      const street = [a.house_number, a.road || a.pedestrian || a.footway || a.path].filter(Boolean).join(" ");
+      const area = a.suburb || a.neighbourhood || a.city_district || a.town || a.city || "";
+      const parts = [street || place.name, area].filter(Boolean);
+      return parts.length ? parts.join(", ") : place.display_name;
+    }
+
+    // puts an address in the box as if they had typed it
+    function setAddress(text) {
+      addressInput.value = text;
+      updateAddress();
+    }
+
+    /* ---- the GPS button (Geolocation API) ----
+       Location is only ever asked for when they press the button. */
+    useLocationBtn.addEventListener("click", function () {
+      if (!("geolocation" in navigator)) {
+        showNote("info", "This browser cannot share your location",
+          "Type the address below, or tap the spot on the map.");
+        addressInput.focus();
+        return;
+      }
+
+      // browsers only share location on a secure (https) page, so opening the
+      // file straight from a folder will not work. The live site is fine
+      if (!window.isSecureContext) {
+        showNote("info", "Location only works on the live site",
+          "Open FixIt from its https link, or type the address below.");
+        addressInput.focus();
+        return;
+      }
+
+      // finding: the button says what is happening and cannot be pressed twice
+      useLocationBtn.disabled = true;
+      useLocationBtn.setAttribute("aria-busy", "true");
+      useLocationBtn.textContent = "Finding you...";
+      gpsNote.hidden = true;
+
+      findMe(true);
     });
+
+    // asks for the exact spot first. Laptops and phones indoors often cannot get
+    // an exact fix, so if that fails it tries once more with a rougher one
+    function findMe(exact) {
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          // found: drop the pin and fill in the address
+          resetButton();
+          placePin({ lat: position.coords.latitude, lng: position.coords.longitude }, { lookUp: true });
+          showNote("success", "Found you",
+            "Check the pin is on the problem. Drag it if it needs to move.");
+        },
+        function (error) {
+          if (exact && error.code !== error.PERMISSION_DENIED) {
+            findMe(false);
+            return;
+          }
+
+          // blocked or failed: say why, and point them to the other way
+          resetButton();
+          if (error.code === error.PERMISSION_DENIED) {
+            showNote("info", "Location is turned off",
+              "That is fine. Type the address below, or tap the spot on the map.");
+          } else {
+            showNote("info", "We could not find you",
+              "Your signal might be weak. Type the address below, or tap the spot on the map.");
+          }
+          addressInput.focus();
+        },
+        exact
+          ? { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          : { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+      );
+    }
+
+    function resetButton() {
+      useLocationBtn.disabled = false;
+      useLocationBtn.removeAttribute("aria-busy");
+      useLocationBtn.innerHTML = BUTTON_TEXT;
+    }
 
     // typing an address fills in the line under the map and switches Confirm on
     function updateAddress() {
@@ -186,21 +436,39 @@
 
     addressInput.addEventListener("input", updateAddress);
 
+    // once they finish typing (leave the box or press Enter) move the pin to match
+    addressInput.addEventListener("change", function () {
+      spotFromAddress(addressInput.value.trim());
+    });
+
+    addressInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        spotFromAddress(addressInput.value.trim());
+      }
+    });
+
     landmarkInput.addEventListener("input", function () {
       fixit.save("landmark", landmarkInput.value);
     });
 
-    // confirming just marks it as checked - no API needed for that bit
+    // confirming marks the spot as checked
     confirmBtn.addEventListener("click", function () {
       confirmBtn.classList.add("is-confirmed");
       confirmBtn.textContent = "Spot confirmed";
     });
 
-    // coming back from another step? put their answers back the way they left them
+    // coming back from another step? put their answers and the pin back
     function restore() {
       addressInput.value = fixit.get("address");
       landmarkInput.value = fixit.get("landmark");
       updateAddress();
+
+      const lat = fixit.get("lat");
+      const lng = fixit.get("lng");
+      if (lat !== "" && lng !== "") {
+        placePin({ lat: Number(lat), lng: Number(lng) });
+      }
     }
 
     restore();
@@ -229,6 +497,12 @@
         address: addressInput.value.trim(),
         landmark: landmarkInput.value.trim()
       });
+
+      // the exact spot goes too, if there is one
+      if (fixit.get("lat") !== "") {
+        details.set("lat", fixit.get("lat"));
+        details.set("lng", fixit.get("lng"));
+      }
 
       window.location.href = "../Georgia Page 1/report-details.html?" + details.toString();
     });
