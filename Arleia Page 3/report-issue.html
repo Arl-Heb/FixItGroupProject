@@ -313,7 +313,14 @@
       });
 
       // the five main options do not cover everything, so "Other" opens a second list
+      const wasHidden = otherBox.hidden;
       otherBox.hidden = !(chosen && chosen.value === OTHER);
+
+      // below scrolls the extra options into view the moment they appear, so on a
+      // small screen it doesn't look like pressing "Other" did nothing
+      if (wasHidden && !otherBox.hidden) {
+        otherBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
 
       if (chosen) {
         issueError.hidden = true;
