@@ -88,7 +88,7 @@
 
   // the help questions that open inside the menu
   const HELP = [
-    ["What happens after I report something?",
+    ["What happens after I report?",
      "It goes to the Council with the location and photo you added. You can follow it under My reports."],
     ["How long does it take?",
      "Safety hazards get looked at first. Things like graffiti or a full bin usually take a bit longer."],
@@ -198,30 +198,49 @@
     panel.style.transform = "";
   }
 
-  // open the menu. The page behind is not locked with overflow: hidden any more,
-  // because on phones that makes the browser re-lay out the whole page (and
-  // sometimes resize the address bar) right as the slide starts, which made it
-  // stutter. The CSS stops the page scrolling behind the menu instead
+  // open the menu. The drawer is drawn off screen first, then the slide starts
+  // two frames later, once the browser has caught up. Starting the slide the
+  // moment the menu appears made it stutter on phones.
+  // (The page behind is not locked with overflow: hidden either, because on
+  // phones that re-lays out the whole page right as the slide starts.)
   function openMenu() {
     clearDrag();
+    menu.classList.remove("is-open", "is-closing");
     menu.showModal();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        menu.classList.add("is-open");
+      });
+    });
   }
 
   // slide it shut first, then actually close it
   function closeMenu() {
+    // let go of any swipe, so it slides out from wherever the finger left it
+    clearDrag();
 
     if (noMotion) {
-      clearDrag();
+      menu.classList.remove("is-open");
       menu.close();
       return;
     }
 
     menu.classList.add("is-closing");
-    panel.addEventListener("animationend", function () {
+    menu.classList.remove("is-open");
+
+    let done = false;
+    function onEnd(event) {
+      if (event.target === panel && event.propertyName === "transform") finish();
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      panel.removeEventListener("transitionend", onEnd);
       menu.classList.remove("is-closing");
-      clearDrag();
       menu.close();
-    }, { once: true });
+    }
+    panel.addEventListener("transitionend", onEnd);
+    setTimeout(finish, 400);   // backup in case the browser skips the event
   }
 
   document.querySelectorAll("[data-menu-open]").forEach(function (btn) {

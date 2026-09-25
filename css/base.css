@@ -330,6 +330,7 @@ p {
   border: 0;
   background: none;
   overflow: hidden;
+  overflow: clip;          /* clip, not hidden: nothing can scroll this frame sideways while the drawer slides in */
 }
 
 /* a dialog is hidden until it opens, so the layout only kicks in here */
@@ -349,7 +350,8 @@ p {
   inset: 0;
   background: rgba(17, 38, 61, 0.45);
   touch-action: none;           /* dragging on the dark part does not scroll the page behind */
-  animation: menu-fade-in 0.32s var(--ease-drawer);
+  opacity: 0;
+  transition: opacity 0.32s var(--ease-drawer);
 }
 
 /* the white drawer that slides in */
@@ -362,32 +364,25 @@ p {
   will-change: transform;       /* hands the sliding to the graphics card so it stays smooth */
   contain: layout paint;        /* the browser only redraws the drawer while it moves, not the page */
   touch-action: pan-y;          /* up and down still scrolls, sideways is ours for the swipe */
-  animation: menu-slide-in 0.32s var(--ease-drawer);
+  transform: translateX(100%);
+  transition: transform 0.32s var(--ease-drawer);
+}
+
+/* shared.js adds is-open one frame AFTER the menu appears, so the browser has
+   finished drawing the drawer off screen before the slide starts. Starting the
+   slide on the same frame is what made it stutter on phones */
+.menu.is-open .menu__panel {
+  transform: none;
+}
+
+.menu.is-open .menu__scrim {
+  opacity: 1;
 }
 
 /* closing is a touch quicker than opening, same as a phone does it */
-.menu.is-closing .menu__panel {
-  animation: menu-slide-out 0.24s var(--ease-drawer) forwards;
-}
-
+.menu.is-closing .menu__panel,
 .menu.is-closing .menu__scrim {
-  animation: menu-fade-out 0.24s var(--ease-drawer) forwards;
-}
-
-@keyframes menu-slide-in {
-  from { transform: translateX(100%); }
-}
-
-@keyframes menu-slide-out {
-  to { transform: translateX(100%); }
-}
-
-@keyframes menu-fade-in {
-  from { opacity: 0; }
-}
-
-@keyframes menu-fade-out {
-  to { opacity: 0; }
+  transition-duration: 0.24s;
 }
 
 /* title row with the X button */
@@ -607,10 +602,8 @@ p {
 /* skip the sliding for anyone who has animations turned off */
 @media (prefers-reduced-motion: reduce) {
   .menu__panel,
-  .menu__scrim,
-  .menu.is-closing .menu__panel,
-  .menu.is-closing .menu__scrim {
-    animation: none;
+  .menu__scrim {
+    transition: none;
   }
 
   .faq__a,
@@ -1030,5 +1023,36 @@ main:focus {
 
   .bottom-bar {
     padding: var(--space-12) 20px calc(var(--space-12) + env(safe-area-inset-bottom));
+  }
+
+  /* the menu fits on one screen without scrolling. Every row is still at
+     least 44px tall, which is the recommended size for tapping */
+  .menu__top {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+
+  .menu__link,
+  .faq__q {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .menu__heading {
+    padding-top: var(--space-12);
+  }
+
+  .menu__body {
+    padding-bottom: 0;
+  }
+
+  .menu__foot {
+    padding-top: var(--space-12);
+  }
+
+  .menu__social {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
   }
 }
