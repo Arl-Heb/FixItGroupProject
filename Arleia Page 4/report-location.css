@@ -63,8 +63,40 @@
   overflow: hidden;
 }
 
+/* makes the map colours richer, so parks and trees come out a lush green */
+.map .leaflet-tile-pane {
+  filter: saturate(1.45) contrast(1.05);
+}
+
+/* our FixIt blue pin, with a soft shadow so it stands out from the map */
+.map-pin {
+  background: none;
+  border: 0;
+}
+
+.map-pin svg {
+  filter: drop-shadow(0 3px 4px rgba(17, 38, 61, 0.35));
+}
+
+/* rounder, softer zoom buttons to match our buttons */
+.map .leaflet-bar {
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px rgba(17, 38, 61, 0.18);
+}
+
+.map .leaflet-bar a {
+  color: var(--color-brand-navy);
+}
+
+.map .leaflet-control-attribution {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
 /* the map's zoom buttons get the same focus ring as the rest of the site */
 .map .leaflet-control-zoom a:focus-visible,
+.map .map-pin:focus-visible,
 .map:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;

@@ -235,7 +235,18 @@
 
     // the pin only gets made the first time they choose a spot
     function makePin(lat, lng) {
+      // our own pin in FixIt blue, instead of Leaflet's default one
+      const icon = L.divIcon({
+        className: "map-pin",
+        html: '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true">' +
+              '<path d="M16 1C8 1 1.5 7.3 1.5 15.2 1.5 26 16 41 16 41s14.5-15 14.5-25.8C30.5 7.3 24 1 16 1z" fill="#0073BD" stroke="#fff" stroke-width="2"/>' +
+              '<circle cx="16" cy="15" r="5.5" fill="#fff"/></svg>',
+        iconSize: [32, 42],
+        iconAnchor: [16, 41]
+      });
+
       pin = L.marker([lat, lng], {
+        icon: icon,
         draggable: true,
         keyboard: true,
         title: "Issue location. Drag it, or use the arrow keys to move it",
