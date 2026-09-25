@@ -413,3 +413,49 @@
     justify-content: flex-start;
   }
 }
+
+/* ---- phones: a more compact list ----
+   On a phone the five cards plus the urgent box ran well past the screen, so
+   the cards, icons and gaps are trimmed a little. Every card is still well
+   over the 44px needed to tap it comfortably */
+@media (max-width: 699px) {
+  .issue-options {
+    gap: 6px;
+  }
+
+  .choice-card {
+    gap: 10px;
+    padding: 10px 12px 10px 10px;
+  }
+
+  .choice-card.is-selected {
+    padding: 9px 11px 9px 9px;
+  }
+
+  .choice-card__tile {
+    width: 40px;
+    height: 40px;
+  }
+
+  .choice-card__tile svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .choice-card__label {
+    line-height: 22px;
+  }
+
+  .choice-card__desc {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .alert--warning {
+    padding: var(--space-12);
+  }
+
+  .urgent__toggle {
+    height: 44px;
+  }
+}
