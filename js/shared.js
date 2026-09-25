@@ -111,6 +111,31 @@
       '</div>';
   });
 
+  // the social links at the bottom of the menu. Outline icons in the same style
+  // as the rest of the site, drawn in code so there are no image files to load
+  const SOCIAL = [
+    ["FixIt on Instagram", "#",
+     '<rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><line x1="17" y1="7" x2="17.01" y2="7"></line>'],
+    ["FixIt on LinkedIn", "#",
+     '<rect x="3" y="3" width="18" height="18" rx="4"></rect><line x1="8" y1="10.5" x2="8" y2="16.5"></line><line x1="8" y1="7.5" x2="8" y2="7.51"></line><path d="M12 16.5v-6M12 13a2.5 2.5 0 0 1 5 0v3.5"></path>'],
+    ["FixIt on Facebook", "#",
+     '<rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M15.5 7.5H14a2 2 0 0 0-2 2V21M9.5 12.5h5"></path>'],
+    ["FixIt on X", "#",
+     '<rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M7.5 7h2.5l6.5 10H14z"></path><line x1="16.5" y1="7" x2="7.5" y2="17"></line>'],
+    ["Auckland Council website", "https://www.aucklandcouncil.govt.nz",
+     '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path>']
+  ];
+
+  let socialHtml = '<ul class="menu__social">';
+  SOCIAL.forEach(function (item) {
+    const outside = item[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "";
+    socialHtml +=
+      '<li><a class="menu__social-link" href="' + item[1] + '" aria-label="' + item[0] + '"' + outside + '>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        item[2] + '</svg></a></li>';
+  });
+  socialHtml += '</ul>';
+
   document.body.insertAdjacentHTML("beforeend",
     '<dialog class="menu" id="menu" aria-label="Menu">' +
       '<div class="menu__scrim" data-menu-close></div>' +
@@ -133,6 +158,7 @@
           '<p class="menu__heading">Help</p>' +
           helpHtml +
           '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="#">Privacy</a></p>' +
+          socialHtml +
         '</nav>' +
       '</div>' +
     '</dialog>');

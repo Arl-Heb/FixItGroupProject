@@ -542,6 +542,42 @@ p {
   color: var(--color-text-link);
 }
 
+/* the row of social icons under the privacy line */
+.menu__social {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+  /* the left side is 9px short of 24, so the icons (not their tap areas) line up with the text above */
+  padding: var(--space-16) var(--space-24) var(--space-24) 15px;
+  list-style: none;
+}
+
+.menu__social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;                      /* big enough to tap easily */
+  height: 44px;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.menu__social-link svg {
+  width: 26px;
+  height: 26px;
+}
+
+.menu__social-link:hover {
+  color: var(--color-action-primary);
+  background: var(--color-bg-subtle);
+}
+
+.menu__social-link:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
 /* keep the menu frame in step with the page frame as the screen grows */
 @media (min-width: 700px) {
   .menu {
