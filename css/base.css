@@ -1001,3 +1001,31 @@ main:focus {
     width: 240px;
   }
 }
+
+/* ---- tighter spacing on phones ----
+   Browser bars take a lot of a phone screen, so on narrow screens we trim the
+   spacing a little so more of each page fits. Text sizes and the 48px tap
+   targets stay the same, only the gaps get smaller. */
+@media (max-width: 699px) {
+  .site-header {
+    height: 56px;
+  }
+
+  .page__content {
+    padding: var(--space-16) 20px var(--space-24);
+  }
+
+  .page__stack {
+    gap: var(--space-12);
+  }
+
+  h1 {
+    font-size: 26px;
+    line-height: 32px;
+    margin-bottom: var(--space-8);
+  }
+
+  .bottom-bar {
+    padding: var(--space-12) 20px calc(var(--space-12) + env(safe-area-inset-bottom));
+  }
+}
