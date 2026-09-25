@@ -19,6 +19,9 @@
 </head>
 <!-- supports-desktop switches on the wide-screen layout from 1100px up -->
 <body class="supports-desktop">
+  <!-- below is hidden until someone presses Tab. It lets keyboard and screen
+       reader users jump past the header straight to the page content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
   <div class="page page--welcome">
     <header class="welcome-hero">
       <!-- Bradley's Background/Wave shape, exported straight from Figma ("Copy as SVG"
@@ -39,7 +42,7 @@
       <!-- below only shows on desktop, under the logo in the blue panel -->
       <p class="welcome-hero__tagline">Let's clean up our city.</p>
     </header>
-    <main class="welcome-content">
+    <main id="main" tabindex="-1" class="welcome-content">
       <!-- Heading/intro wording adapted from Georgia's cover copy for this screen -->
       <h1>Spotted something that needs fixing?</h1>
       <p class="text-muted">A clear way to report an issue, confirm its location and understand what happens next.</p>

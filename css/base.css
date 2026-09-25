@@ -651,6 +651,33 @@ p {
   white-space: nowrap;
 }
 
+/* ---- skip link ----
+   Sits off screen until someone presses Tab, then slides into the top left.
+   Mouse and touch users never see it. */
+.skip-link {
+  position: absolute;
+  top: var(--space-8);
+  left: var(--space-8);
+  z-index: 100;
+  padding: var(--space-8) var(--space-16);
+  font-weight: 600;
+  color: var(--color-text-on-action);
+  background: var(--color-brand-navy);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--color-brand-sky);
+  outline-offset: 2px;
+}
+
+/* the skip link moves focus onto <main>, which does not need a ring of its own */
+main:focus {
+  outline: none;
+}
+
 /* ---- step tracker ----
    The order the four steps run in, so every page says the same thing:
      Step 1 - Issue     (what is wrong)        Arleia Page 3

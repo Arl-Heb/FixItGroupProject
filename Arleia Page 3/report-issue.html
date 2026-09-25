@@ -19,12 +19,15 @@
 </head>
 <!-- supports-desktop switches on the wide-screen layout from 1100px up -->
 <body class="supports-desktop">
+  <!-- below is hidden until someone presses Tab. It lets keyboard and screen
+       reader users jump past the header straight to the page content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
   <div class="page page--canvas">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content page__stack">
+    <main id="main" tabindex="-1" class="page__content page__stack">
 
       <!-- step tracker - Georgia's ProgressStepper, we are on step 1 of 4 -->
       <div class="progress">

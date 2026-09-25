@@ -26,12 +26,15 @@
 </head>
 <!-- supports-desktop switches on the wide-screen layout from 1100px up -->
 <body class="supports-desktop">
+  <!-- below is hidden until someone presses Tab. It lets keyboard and screen
+       reader users jump past the header straight to the page content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
   <div class="page page--canvas">
 
     <!-- below builds the shared header, the logo, back arrow and menu -->
     <header class="site-header" data-header></header>
 
-    <main class="page__content page__stack">
+    <main id="main" tabindex="-1" class="page__content page__stack">
 
       <!-- below shows how far through the report you are -->
       <div class="progress">
