@@ -198,16 +198,17 @@
     panel.style.transform = "";
   }
 
-  // open the menu and stop the page behind it scrolling
+  // open the menu. The page behind is not locked with overflow: hidden any more,
+  // because on phones that makes the browser re-lay out the whole page (and
+  // sometimes resize the address bar) right as the slide starts, which made it
+  // stutter. The CSS stops the page scrolling behind the menu instead
   function openMenu() {
     clearDrag();
     menu.showModal();
-    document.body.style.overflow = "hidden";
   }
 
   // slide it shut first, then actually close it
   function closeMenu() {
-    document.body.style.overflow = "";
 
     if (noMotion) {
       clearDrag();

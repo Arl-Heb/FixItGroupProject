@@ -348,6 +348,7 @@ p {
   position: absolute;
   inset: 0;
   background: rgba(17, 38, 61, 0.45);
+  touch-action: none;           /* dragging on the dark part does not scroll the page behind */
   animation: menu-fade-in 0.32s var(--ease-drawer);
 }
 
@@ -359,6 +360,7 @@ p {
   width: min(300px, 85%);
   background: var(--color-bg-surface);
   will-change: transform;       /* hands the sliding to the graphics card so it stays smooth */
+  contain: layout paint;        /* the browser only redraws the drawer while it moves, not the page */
   touch-action: pan-y;          /* up and down still scrolls, sideways is ours for the swipe */
   animation: menu-slide-in 0.32s var(--ease-drawer);
 }
@@ -426,6 +428,7 @@ p {
 .menu__body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;  /* scrolling to the end of the menu does not carry on into the page */
   padding-bottom: var(--space-24);
 }
 
