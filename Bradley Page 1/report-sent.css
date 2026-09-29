@@ -30,7 +30,6 @@
   color: var(--color-text-primary);
 }
 
-/* copy button and icon, functionality will be added in Mission X */
 .copy-link {
   flex-shrink: 0;
   display: flex;
@@ -126,4 +125,3 @@
   gap: var(--space-16);
   margin-top: var(--space-8);
 }
-

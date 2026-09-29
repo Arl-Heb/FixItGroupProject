@@ -38,13 +38,12 @@
       <p>Thank you for helping the community!</p>
 
       <!-- summary of the report that was just sent with a reference number -->
-      <!-- reference number copy button will be made functional in Mission X -->
       <section class="reference-card" aria-labelledby="reference-label">
         <h3 class="reference-card__label" id="reference-label">Your reference number:</h3>
 
         <div class="reference-card__number-row">
-          <p class="reference-card__number">FX–21728</p>
-          <button type="button" class="copy-link" aria-label="Copy reference number FX-21728">
+          <p class="reference-card__number" id="sentReference">FX-21728</p>
+          <button type="button" class="copy-link" id="copyReference" aria-label="Copy reference number FX-21728">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="8" y="2" width="12" height="15" rx="2"></rect>
               <path d="M16 17v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"></path>
@@ -54,9 +53,9 @@
         </div>
 
         <div class="reference-card__details">
-          <p>Graffiti</p>
-          <p>1 Kitchener Street, Auckland Central</p>
-          <p>Reported on 12 Sep 2026</p>
+          <p id="sentIssue">Graffiti</p>
+          <p id="sentAddress">1 Kitchener Street, Auckland Central</p>
+          <p id="sentDate">Reported on 12 Sep 2026</p>
         </div>
       </section>
 
@@ -94,5 +93,34 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script type="module">
+    const report = JSON.parse(sessionStorage.getItem("fixit-last-report"));
+
+    if (report) {
+      const reference = document.getElementById("sentReference");
+      const copyButton = document.getElementById("copyReference");
+      const reportedDate = new Intl.DateTimeFormat("en-NZ", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(new Date(report.createdAt));
+
+      reference.textContent = report.referenceNumber;
+      document.getElementById("sentIssue").textContent = report.issueType;
+      document.getElementById("sentAddress").textContent = report.address;
+      document.getElementById("sentDate").textContent = "Reported on " + reportedDate;
+      copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
+
+      copyButton.addEventListener("click", async function () {
+        const label = copyButton.querySelector("span");
+        try {
+          await navigator.clipboard.writeText(report.referenceNumber);
+          label.textContent = "Copied";
+        } catch (error) {
+          label.textContent = "Copy failed";
+        }
+      });
+    }
+  </script>
 </body>
 </html>

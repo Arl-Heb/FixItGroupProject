@@ -35,45 +35,45 @@
         so you only ever need to work in here.
 
         ============================================================== -->
-      <!-- the issue type and its current status -->
-      <div class="report-heading">
-        <h1>Pothole</h1>
-        <span class="report-status">Fixed</span>
+      <p class="view-report-message" id="viewReportMessage" role="status">Loading report…</p>
+
+      <div id="reportContent" hidden>
+        <!-- the issue type and its current status -->
+        <div class="report-heading">
+          <h1 id="reportIssue"></h1>
+          <span class="report-status" id="reportStatus"></span>
+        </div>
+
+        <!-- summary information for this report -->
+        <div class="report-summary">
+          <p id="reportReference"></p>
+          <p id="reportAddress"></p>
+          <p id="reportDate"></p>
+        </div>
+
+        <section class="additional-info" aria-labelledby="additional-heading">
+          <h2 id="additional-heading">Additional Information</h2>
+          <p id="reportDescription"></p>
+        </section>
+
+        <!-- progress history and the latest reply from the Council -->
+        <section class="progress-card" aria-labelledby="progress-heading">
+          <h2 id="progress-heading">Progress &amp; Council Replies</h2>
+
+          <article class="council-update">
+            <h3 class="council-update__heading">
+              <time id="reportReplyDate"></time>
+              <span>Reply from the Council:</span>
+            </h3>
+            <p id="reportReply"></p>
+          </article>
+
+          <ol class="report-history" id="reportHistory" reversed></ol>
+        </section>
+
+        <!-- add information button functionality will be added in Mission X-->
+        <button type="button" class="btn btn--outline add-information">Add Information</button>
       </div>
-
-      <!-- summary information for this report -->
-      <div class="report-summary">
-        <p>FX-19346</p>
-        <p>25 Symonds Street, Auckland Central</p>
-        <p>Reported on 5 Sep 2026</p>
-      </div>
-
-      <section class="additional-info" aria-labelledby="additional-heading">
-        <h2 id="additional-heading">Additional Information</h2>
-        <p>It is in the area which connects Symonds Street to St Paul Street.</p>
-      </section>
-
-      <!-- progress history and the latest reply from the Council -->
-      <section class="progress-card" aria-labelledby="progress-heading">
-        <h2 id="progress-heading">Progress &amp; Council Replies</h2>
-
-        <article class="council-update">
-          <h3 class="council-update__heading">
-            <time datetime="2026-09-12">12 Sep</time>
-            <span>Reply from the Council:</span>
-          </h3>
-          <p>The pothole has been repaired.<br>Thank you for your help!</p>
-        </article>
-
-        <ol class="report-history" reversed>
-          <li><time datetime="2026-09-08">8 Sep</time><span>Maintenance scheduled</span></li>
-          <li><time datetime="2026-09-06">6 Sep</time><span>Assigned to Maintenance</span></li>
-          <li><time datetime="2026-09-05">5 Sep</time><span>Received by Council</span></li>
-        </ol>
-      </section>
-
-      <!-- add information button functionality will be added in Mission X-->
-      <button type="button" class="btn btn--outline add-information">Add Information</button>
     
     <!-- ==============================================================
         END OF YOUR CONTENT
@@ -84,5 +84,98 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script type="module">
+    import { getMyReport } from "../js/firebase.js";
+
+    const content = document.getElementById("reportContent");
+    const message = document.getElementById("viewReportMessage");
+
+    function toDate(value) {
+      if (value && typeof value.toDate === "function") return value.toDate();
+      return value ? new Date(value) : null;
+    }
+
+    function formatDate(value, includeYear) {
+      const date = toDate(value);
+      if (!date || Number.isNaN(date.getTime())) return "Date unavailable";
+
+      return new Intl.DateTimeFormat("en-NZ", {
+        day: "numeric",
+        month: "short",
+        year: includeYear ? "numeric" : undefined
+      }).format(date);
+    }
+
+    function showMessage(text, isError) {
+      message.textContent = text;
+      message.classList.toggle("view-report-message--error", Boolean(isError));
+      message.hidden = false;
+      content.hidden = true;
+    }
+
+    function statusClass(status) {
+      const normalised = (status || "").toLowerCase();
+      if (normalised === "fixed") return "report-status--fixed";
+      if (normalised === "in progress") return "report-status--progress";
+      return "report-status--received";
+    }
+
+    function renderHistory(report) {
+      const history = document.getElementById("reportHistory");
+      history.replaceChildren();
+
+      const entries = Array.isArray(report.statusHistory) ? report.statusHistory.slice().reverse() : [];
+      entries.forEach(function (entry) {
+        const item = document.createElement("li");
+        const time = document.createElement("time");
+        const status = document.createElement("span");
+        const date = toDate(entry.at);
+
+        time.textContent = formatDate(entry.at, false);
+        if (date) time.dateTime = date.toISOString().slice(0, 10);
+        status.textContent = entry.status;
+        item.append(time, status);
+        history.append(item);
+      });
+    }
+
+    async function loadReport() {
+      const reportId = new URLSearchParams(window.location.search).get("id");
+      if (!reportId) {
+        showMessage("No report was selected.", true);
+        return;
+      }
+
+      showMessage("Loading report…");
+
+      try {
+        const report = await getMyReport(reportId);
+        if (!report) {
+          showMessage("This report could not be found, or it belongs to another account.", true);
+          return;
+        }
+
+        document.getElementById("reportIssue").textContent = report.issueType || "Council report";
+        const status = document.getElementById("reportStatus");
+        status.textContent = report.status || "Received";
+        status.className = "report-status " + statusClass(report.status);
+        document.getElementById("reportReference").textContent = report.referenceNumber;
+        document.getElementById("reportAddress").textContent = report.address;
+        document.getElementById("reportDate").textContent = "Reported on " + formatDate(report.createdAt, true);
+        document.getElementById("reportDescription").textContent = report.description;
+        document.getElementById("reportReply").textContent = report.latestMessage || "Report has been received.";
+        document.getElementById("reportReplyDate").textContent = formatDate(report.createdAt, false);
+        renderHistory(report);
+
+        message.hidden = true;
+        content.hidden = false;
+      } catch (error) {
+        console.error(error);
+        showMessage("The report could not be loaded. Please try again.", true);
+      }
+    }
+
+    loadReport();
+  </script>
 </body>
 </html>

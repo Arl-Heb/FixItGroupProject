@@ -99,7 +99,7 @@
 
             </div>
 
-            <p class="summary-row__value">
+            <p class="summary-row__value" id="reviewIssue">
               Graffiti / vandalism
             </p>
 
@@ -125,7 +125,7 @@
 
             </div>
 
-            <p class="summary-row__value">
+            <p class="summary-row__value" id="reviewLocation">
               1 Kitchener Street, Auckland Central
             </p>
 
@@ -151,7 +151,7 @@
 
             </div>
 
-            <p class="summary-row__value">
+            <p class="summary-row__value" id="reviewDetails">
               Graffiti on the wall beside the entrance.
             </p>
 
@@ -181,7 +181,7 @@
 
             </div>
 
-            <p class="summary-row__value">
+            <p class="summary-row__value" id="reviewContact">
               Jessica · jessica@example.com
             </p>
 
@@ -214,6 +214,14 @@
 
           </div>
 
+        </div>
+
+
+        <div class="alert alert--error" id="submitError" role="alert" hidden>
+          <div class="alert__copy">
+            <p class="alert__title">Report not sent</p>
+            <p class="alert__message">The report could not be sent. Please try again.</p>
+          </div>
         </div>
 
 
@@ -273,6 +281,7 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script type="module" src="../js/firebase.js"></script>
 
 
 </body>

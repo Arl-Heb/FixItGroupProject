@@ -40,68 +40,10 @@
       <h1>My Reports</h1>
       <p>View your reports, their status, and any messages from our team.</p>
 
-      <!-- each report is grouped into its own card -->
-      <!-- at the moment this is static content, but it will be dynamically generated for Mission X -->
-      <section class="reports-list" aria-label="Your reports">
-        <article class="report-card">
-          <span class="notification-badge" aria-label="1 new update">1</span>
-          <div class="report-card__heading">
-            <h2 class="report-card__title">Pothole</h2>
-            <span class="status status--fixed">Fixed</span>
-          </div>
+      <p class="reports-message" id="reportsMessage" role="status">Loading your reports…</p>
 
-          <div class="report-card__details">
-            <p><span>FX-19346</span><span>25 Symonds Street</span></p>
-            <p>Reported on 5 Sep 2026</p>
-          </div>
-
-          <div class="council-reply">
-            <h3 class="council-reply__title">Reply from the Council:</h3>
-            <p>The pothole has been repaired.<br>Thank you for your help!</p>
-          </div>
-
-          <a href="../Bradley Page 3/view-report.html" class="btn btn--outline report-card__button">View Report</a>
-        </article>
-
-        <article class="report-card">
-          <span class="notification-badge" aria-label="1 new update">1</span>
-          <div class="report-card__heading">
-            <h2 class="report-card__title">Broken streetlight</h2>
-            <span class="status status--progress">In progress</span>
-          </div>
-
-          <div class="report-card__details">
-            <p><span>FX-20481</span><span>24 Queen Street</span></p>
-            <p>Reported 2 days ago</p>
-          </div>
-
-          <div class="council-reply">
-            <h3 class="council-reply__title">Reply from the Council:</h3>
-            <p>Thanks for letting us know. A crew is booked for this week.</p>
-          </div>
-
-          <button type="button" class="btn btn--outline report-card__button">View Report</button>
-        </article>
-
-        <article class="report-card">
-          <div class="report-card__heading">
-            <h2 class="report-card__title">Graffiti</h2>
-            <span class="status status--received">Received</span>
-          </div>
-
-          <div class="report-card__details">
-            <p><span>FX-21728</span><span>1 Kitchener Street</span></p>
-            <p>Reported today</p>
-          </div>
-
-          <div class="council-reply">
-            <h3 class="council-reply__title">Reply from the Council:</h3>
-            <p>Report has been received.</p>
-          </div>
-
-          <button type="button" class="btn btn--outline report-card__button">View Report</button>
-        </article>
-      </section>
+      <!-- Cards are added here from the user's Firestore reports. -->
+      <section class="reports-list" id="reportsList" aria-label="Your reports"></section>
 
       <!-- ==============================================================
            END OF YOUR CONTENT
@@ -112,5 +54,108 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script type="module">
+    import { getMyReports } from "../js/firebase.js";
+
+    const list = document.getElementById("reportsList");
+    const pageMessage = document.getElementById("reportsMessage");
+
+    function displayMessage(message, isError) {
+      pageMessage.textContent = message;
+      pageMessage.classList.toggle("reports-message--error", Boolean(isError));
+      pageMessage.hidden = false;
+    }
+
+    function formatDate(value) {
+      const date = value && typeof value.toDate === "function" ? value.toDate() : new Date(value);
+      if (!date || Number.isNaN(date.getTime())) return "Date unavailable";
+
+      return "Reported on " + new Intl.DateTimeFormat("en-NZ", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function statusClass(status) {
+      const normalised = (status || "").toLowerCase();
+      if (normalised === "fixed") return "status--fixed";
+      if (normalised === "in progress") return "status--progress";
+      return "status--received";
+    }
+
+    function createReportCard(report) {
+      const card = document.createElement("article");
+      card.className = "report-card";
+
+      const heading = document.createElement("div");
+      heading.className = "report-card__heading";
+
+      const title = document.createElement("h2");
+      title.className = "report-card__title";
+      title.textContent = report.issueType || "Council report";
+
+      const status = document.createElement("span");
+      status.className = "status " + statusClass(report.status);
+      status.textContent = report.status || "Received";
+      heading.append(title, status);
+
+      const details = document.createElement("div");
+      details.className = "report-card__details";
+
+      const referenceAndAddress = document.createElement("p");
+      const reference = document.createElement("span");
+      const address = document.createElement("span");
+      reference.textContent = report.referenceNumber || "Reference pending";
+      address.textContent = report.address || "Address unavailable";
+      referenceAndAddress.append(reference, address);
+
+      const reported = document.createElement("p");
+      reported.textContent = formatDate(report.createdAt);
+      details.append(referenceAndAddress, reported);
+
+      const reply = document.createElement("div");
+      reply.className = "council-reply";
+      const replyTitle = document.createElement("h3");
+      replyTitle.className = "council-reply__title";
+      replyTitle.textContent = "Reply from the Council:";
+      const replyText = document.createElement("p");
+      replyText.textContent = report.latestMessage || "Report has been received.";
+      reply.append(replyTitle, replyText);
+
+      const link = document.createElement("a");
+      link.className = "btn btn--outline report-card__button";
+      link.href = "../Bradley Page 3/view-report.html?id=" + encodeURIComponent(report.id);
+      link.textContent = "View Report";
+
+      card.append(heading, details, reply, link);
+      return card;
+    }
+
+    async function loadReports() {
+      displayMessage("Loading your reports…");
+
+      try {
+        const reports = await getMyReports();
+        list.replaceChildren();
+
+        if (!reports.length) {
+          displayMessage("You have not submitted any reports yet.");
+          return;
+        }
+
+        pageMessage.hidden = true;
+        reports.forEach(function (report) {
+          list.append(createReportCard(report));
+        });
+      } catch (error) {
+        console.error(error);
+        list.replaceChildren();
+        displayMessage("Your reports could not be loaded. Please try again.", true);
+      }
+    }
+
+    loadReports();
+  </script>
 </body>
 </html>

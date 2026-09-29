@@ -7,6 +7,31 @@
   gap: var(--space-16);
 }
 
+#reportContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+#reportContent[hidden] {
+  display: none;
+}
+
+.view-report-message {
+  margin: 0;
+  padding: var(--space-16);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.view-report-message--error {
+  color: var(--color-error-text);
+  background: var(--color-error-bg);
+}
+
 .report-heading h1 {
   margin: 0;
 }
@@ -22,6 +47,24 @@
   background: var(--color-success-bg);
   font-weight: 600;
   text-align: center;
+}
+
+.report-status--received {
+  color: var(--color-info-text);
+  background: var(--color-info-bg);
+  border-color: var(--color-info-text);
+}
+
+.report-status--progress {
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-text);
+}
+
+.report-status--fixed {
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+  border-color: var(--color-success-text);
 }
 
 .report-summary {
