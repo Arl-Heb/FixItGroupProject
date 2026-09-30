@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="supports-desktop">
   <div class="page page--canvas">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
@@ -63,6 +63,7 @@
     function displayMessage(message, isError) {
       pageMessage.textContent = message;
       pageMessage.classList.toggle("reports-message--error", Boolean(isError));
+      pageMessage.classList.remove("reports-message--empty");
       pageMessage.hidden = false;
     }
 
@@ -148,6 +149,8 @@
           const startLink = document.createElement("a");
           startLink.href = "../Arleia Page 3/report-issue.html";
           startLink.textContent = "Report a problem";
+          startLink.className = "btn btn--primary reports-message__button";
+          pageMessage.classList.add("reports-message--empty");
           pageMessage.append(startLink);
           return;
         }

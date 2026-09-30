@@ -129,3 +129,11 @@
   gap: var(--space-16);
   margin-top: var(--space-8);
 }
+
+/* desktop screen responsive layout */
+@media (min-width: 1100px) {
+  body.supports-desktop .page__content {
+    max-width: 600px;
+    padding-top: var(--space-48);
+  }
+}
