@@ -1,8 +1,17 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAuth,
+  linkWithCredential,
   onAuthStateChanged,
-  signInAnonymously
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signInAnonymously,
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import {
   collection,
@@ -29,6 +38,7 @@ const firebaseConfig = {
 
 let services;
 
+// start the account and database services once, then reuse them on every page
 function getServices() {
   if (!services) {
     const app = initializeApp(firebaseConfig);
@@ -41,6 +51,7 @@ function getServices() {
   return services;
 }
 
+// wait for the browser to finish restoring any account that was already signed in
 function waitForInitialAuth(auth) {
   return new Promise(function (resolve, reject) {
     let stopListening = function () {};
@@ -51,6 +62,7 @@ function waitForInitialAuth(auth) {
   });
 }
 
+// use the current account, or quietly make a guest account if there is not one yet
 async function getUser() {
   const { auth } = getServices();
   const existingUser = auth.currentUser || await waitForInitialAuth(auth);
@@ -61,6 +73,46 @@ async function getUser() {
   return credential.user;
 }
 
+// create a new account, or turn the current guest account into a permanent one
+export async function createAccount(email, password, fullName) {
+  const { auth } = getServices();
+  const currentUser = auth.currentUser || await waitForInitialAuth(auth);
+  let userCredential;
+
+  // Keep the same user ID when a guest creates an account, so their reports stay with them.
+  if (currentUser && currentUser.isAnonymous) {
+    const credential = EmailAuthProvider.credential(email, password);
+    userCredential = await linkWithCredential(currentUser, credential);
+  } else if (!currentUser) {
+    userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  } else {
+    throw new Error("You are already signed in to an account.");
+  }
+
+  if (cleanText(fullName)) {
+    await updateProfile(userCredential.user, { displayName: cleanText(fullName) });
+  }
+
+  return userCredential.user;
+}
+
+// sign in with the chosen session length from the Keep me signed in checkbox
+export async function signInWithEmail(email, password, keepSignedIn) {
+  const { auth } = getServices();
+  // Local persistence survives closing the browser; session persistence does not.
+  const persistence = keepSignedIn ? browserLocalPersistence : browserSessionPersistence;
+  await setPersistence(auth, persistence);
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  return userCredential.user;
+}
+
+// ask the account service to email a secure password-reset link
+export async function resetPassword(email) {
+  const { auth } = getServices();
+  await sendPasswordResetEmail(auth, email);
+}
+
+// tidy text before it is saved, and turn an optional map value into a real number
 function cleanText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -71,10 +123,12 @@ function optionalNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
+// keep every report inside the collection belonging to the current user ID
 function reportPath(db, userId) {
   return collection(db, "users", userId, "reports");
 }
 
+// build a finished report from the form draft and save it for the current user
 export async function saveReport(draft) {
   const { db } = getServices();
   const user = await getUser();
@@ -117,6 +171,7 @@ export async function saveReport(draft) {
   };
 }
 
+// load all reports for the current user, with the newest report first
 export async function getMyReports() {
   const { db } = getServices();
   const user = await getUser();
@@ -128,6 +183,7 @@ export async function getMyReports() {
   });
 }
 
+// load one report only when its ID is valid and it belongs to the current user
 export async function getMyReport(reportId) {
   if (!/^[A-Za-z0-9]{20}$/.test(reportId || "")) return null;
 
@@ -141,6 +197,7 @@ export async function getMyReport(reportId) {
 
 const draftStore = window.fixit;
 
+// keep the issue and location values when the form moves between pages
 function saveQueryValues() {
   const values = new URLSearchParams(window.location.search);
   ["issue", "address", "landmark", "lat", "lng"].forEach(function (field) {
@@ -148,17 +205,20 @@ function saveQueryValues() {
   });
 }
 
+// restore a saved answer without failing on pages that do not have that field
 function setFieldValue(id, value) {
   const field = document.getElementById(id);
   if (field && value !== undefined && value !== null) field.value = value;
 }
 
+// choose the specific issue name when someone picked Other community issue
 function issueName(draft) {
   if (draft.issue !== "Other community issue") return draft.issue || "";
   if (draft.otherType === "Something else") return draft.detail || draft.otherType;
   return draft.otherType || draft.issue;
 }
 
+// restore and save the description on the Details step
 function setupDetailsPage() {
   const form = document.getElementById("detailsForm");
   if (!form) return;
@@ -176,6 +236,7 @@ function setupDetailsPage() {
   });
 }
 
+// restore and save the optional contact answers on the Contact step
 function setupContactPage() {
   const form = document.getElementById("contactForm");
   if (!form) return;
@@ -198,6 +259,7 @@ function setupContactPage() {
   });
 }
 
+// fill the review page, then save the confirmed report when Send report is pressed
 function setupReviewPage() {
   const form = document.getElementById("reviewForm");
   if (!form) return;
@@ -238,7 +300,10 @@ function setupReviewPage() {
       window.location.href = "../Bradley Page 1/report-sent.html?id=" + encodeURIComponent(report.id);
     } catch (error) {
       console.error(error);
-      errorAlert.querySelector(".alert__message").textContent = error.message || "The report could not be sent. Please try again.";
+      const missingDetails = error.message && error.message.startsWith("The report is missing");
+      errorAlert.querySelector(".alert__message").textContent = missingDetails
+        ? error.message
+        : "The report could not be sent. Please try again.";
       errorAlert.hidden = false;
       errorAlert.scrollIntoView({ behavior: "smooth", block: "center" });
       button.disabled = false;
@@ -247,6 +312,7 @@ function setupReviewPage() {
   });
 }
 
+// each setup function only runs on the page containing its matching form
 setupDetailsPage();
 setupContactPage();
 setupReviewPage();
