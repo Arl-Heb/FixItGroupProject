@@ -1,6 +1,7 @@
 <!--
   Arleia's page
-  Log in. The form checks itself, but actually signing someone in needs the API in Mission X.
+  Log in. The form checks itself, then shows the signing in and signed in states and
+  goes to My reports. The real account check (Firebase) still needs switching on.
 -->
 
 <!DOCTYPE html>
@@ -51,12 +52,12 @@
         <span class="divider__line"></span>
       </div>
 
-      <!-- below is the message that appears when sign-in is not built yet -->
-      <div class="alert alert--info" id="signInNote" role="status" hidden>
-        <svg class="alert__icon" viewBox="-20.5 -20.5 553 553" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"/></svg>
+      <!-- below is the green message that shows once you are signed in -->
+      <div class="alert alert--success" id="signInNote" role="status" hidden>
+        <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12.5 11 15.5 16.5 9.5"></polyline></svg>
         <div class="alert__copy">
-          <p class="alert__title">Signing in comes in Mission X</p>
-          <p class="alert__message">Your details look right. Connecting to the accounts API is the next step.</p>
+          <p class="alert__title">You're signed in</p>
+          <p class="alert__message">Taking you to your reports...</p>
         </div>
       </div>
 
@@ -192,16 +193,33 @@
         return;
       }
 
-      // everything checks out, so this is where the API will take over
-      signInNote.hidden = false;
-      signInNote.scrollIntoView({ behavior: "smooth", block: "center" });
+      // everything checks out, so sign them in
+      signIn(loginBtn, "Signing in...");
     });
 
-    // same story for the Google option
     googleBtn.addEventListener("click", function () {
-      signInNote.hidden = false;
-      signInNote.scrollIntoView({ behavior: "smooth", block: "center" });
+      signIn(googleBtn, "Connecting to Google...");
     });
+
+    // shows the loading state, then the green signed in message, then goes to
+    // My reports. Note: this is a demo of the sign in flow, as the real account
+    // check (Firebase Authentication) still needs switching on, so any valid
+    // looking email and password gets through for now
+    function signIn(button, busyText) {
+      loginBtn.disabled = true;
+      googleBtn.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = busyText;
+
+      window.setTimeout(function () {
+        signInNote.hidden = false;
+        signInNote.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        window.setTimeout(function () {
+          window.location.href = "../Bradley Page 2/my-reports.html";
+        }, 1200);
+      }, 1000);
+    }
   </script>
 </body>
 </html>
