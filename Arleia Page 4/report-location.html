@@ -223,7 +223,7 @@
     let map = null;
     let pin = null;
 
-    // if Leaflet did not load (no signal, blocked) the rest of the page still works
+    // if Leaflet did not load (no signal, blocked) the rest of the page still works which is important
     if (window.L) {
       map = L.map("map", { scrollWheelZoom: false }).setView(START, 12);
 
@@ -298,7 +298,7 @@
       fixit.save("lat", lat);
       fixit.save("lng", lng);
 
-      // a gentle heads-up if it is outside Auckland, but they can still carry on
+      // a gentle heads-up if it is outside Auckland, but they can still carry on/yellow warning
       areaNote.hidden = inAuckland(lat, lng);
 
       if (map) {
@@ -332,7 +332,7 @@
     async function spotFromAddress(text) {
       if (!map || !text) return;
       try {
-        // look inside Auckland first, so "Queen Street" finds the Auckland one
+        // look inside Auckland first, so "Queen Street" finds the Auckland one, as it shows Auckland nice and big on map
         const box = [AUCKLAND.west, AUCKLAND.north, AUCKLAND.east, AUCKLAND.south].join(",");
         const base = LOOKUP + "/search?format=jsonv2&limit=1&countrycodes=nz&q=" + encodeURIComponent(text);
         let response = await fetch(base + "&viewbox=" + box + "&bounded=1");

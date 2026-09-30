@@ -39,7 +39,8 @@
 
       <!-- summary of the report that was just sent with a reference number -->
       <section class="reference-card" aria-labelledby="reference-label">
-        <h3 class="reference-card__label" id="reference-label">Your reference number:</h3>
+        <!-- peer review from Arleia: changed from h3 to p so the headings no longer skip a level -->
+        <p class="reference-card__label" id="reference-label">Your reference number:</p>
 
         <div class="reference-card__number-row">
           <p class="reference-card__number" id="sentReference"></p>
@@ -51,6 +52,9 @@
             <span>Copy</span>
           </button>
         </div>
+
+        <!-- peer review from Arleia: hidden message so screen readers hear when the number is copied -->
+        <p class="visually-hidden" id="copyStatus" role="status"></p>
 
         <div class="reference-card__details">
           <p id="sentIssue"></p>
@@ -133,19 +137,28 @@
       }
 
       // change the button label to "Copied" when the reference number is successfully copied
+      // peer review from Arleia: clears the old timer so quick clicks don't reset "Copied" early,
+      // and updates the hidden status message so screen readers announce it
+      const copyStatus = document.getElementById("copyStatus");
+      let resetTimer = null;
+
       copyButton.addEventListener("click", async function () {
         const label = copyButton.querySelector("span");
         try {
           await copyReferenceNumber();
           label.textContent = "Copied";
           copyButton.setAttribute("aria-label", "Reference number copied");
+          copyStatus.textContent = "Reference number copied";
         } catch (error) {
           label.textContent = "Copy failed";
+          copyStatus.textContent = "Copy failed";
         }
 
-        window.setTimeout(function () {
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
           label.textContent = "Copy";
           copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
+          copyStatus.textContent = "";
         }, 2000);
       });
     }

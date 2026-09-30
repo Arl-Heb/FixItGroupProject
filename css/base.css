@@ -540,7 +540,7 @@ p {
   color: var(--color-text-link);
 }
 
-/* the row of social icons under the privacy line */
+/* the row of social icons under the privacy line, done this way as they load faster, just text, a nice tiny size and look good in diff screen. css to colour */
 .menu__social {
   display: flex;
   gap: var(--space-8);

@@ -127,6 +127,8 @@
       link.className = "btn btn--outline report-card__button";
       link.href = "../Bradley Page 3/view-report.html?id=" + encodeURIComponent(report.id);
       link.textContent = "View report";
+      // peer review from Arleia: each button now tells screen readers which report it opens
+      link.setAttribute("aria-label", "View " + (report.issueType || "Council") + " report, " + (report.referenceNumber || ""));
 
       card.append(heading, details, reply, link);
       return card;
@@ -140,7 +142,13 @@
         list.replaceChildren();
 
         if (!reports.length) {
-          displayMessage("You have not submitted any reports yet.");
+          displayMessage("You have not submitted any reports yet. ");
+
+          // peer review from Arleia: gives people a way forward from the empty page
+          const startLink = document.createElement("a");
+          startLink.href = "../Arleia Page 3/report-issue.html";
+          startLink.textContent = "Report a problem";
+          pageMessage.append(startLink);
           return;
         }
 
