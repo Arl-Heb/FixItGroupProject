@@ -157,7 +157,7 @@
           '</ul>' +
           '<p class="menu__heading">Help</p>' +
           helpHtml +
-          '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="#">Privacy</a></p>' +
+          '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
           socialHtml +
         '</nav>' +
       '</div>' +
