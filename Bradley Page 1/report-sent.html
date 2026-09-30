@@ -42,8 +42,8 @@
         <h3 class="reference-card__label" id="reference-label">Your reference number:</h3>
 
         <div class="reference-card__number-row">
-          <p class="reference-card__number" id="sentReference">FX-21728</p>
-          <button type="button" class="copy-link" id="copyReference" aria-label="Copy reference number FX-21728">
+          <p class="reference-card__number" id="sentReference"></p>
+          <button type="button" class="copy-link" id="copyReference" aria-label="Copy reference number">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="8" y="2" width="12" height="15" rx="2"></rect>
               <path d="M16 17v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"></path>
@@ -53,9 +53,9 @@
         </div>
 
         <div class="reference-card__details">
-          <p id="sentIssue">Graffiti</p>
-          <p id="sentAddress">1 Kitchener Street, Auckland Central</p>
-          <p id="sentDate">Reported on 12 Sep 2026</p>
+          <p id="sentIssue"></p>
+          <p id="sentAddress"></p>
+          <p id="sentDate"></p>
         </div>
       </section>
 
@@ -111,14 +111,42 @@
       document.getElementById("sentDate").textContent = "Reported on " + reportedDate;
       copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
 
+      // copy the reference number to the clipboard
+      async function copyReferenceNumber() {
+        // use the modern Clipboard API when the browser supports it and the page is secure
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(report.referenceNumber);
+          return;
+        }
+
+        // otherwise, fall back to selecting the number in a temporary hidden text area
+        const textArea = document.createElement("textarea");
+        textArea.value = report.referenceNumber;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.append(textArea);
+        textArea.select();
+
+        const copied = document.execCommand("copy");
+        textArea.remove();
+        if (!copied) throw new Error("Copy command failed");
+      }
+
+      // change the button label to "Copied" when the reference number is successfully copied
       copyButton.addEventListener("click", async function () {
         const label = copyButton.querySelector("span");
         try {
-          await navigator.clipboard.writeText(report.referenceNumber);
+          await copyReferenceNumber();
           label.textContent = "Copied";
+          copyButton.setAttribute("aria-label", "Reference number copied");
         } catch (error) {
           label.textContent = "Copy failed";
         }
+
+        window.setTimeout(function () {
+          label.textContent = "Copy";
+          copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
+        }, 2000);
       });
     }
   </script>
