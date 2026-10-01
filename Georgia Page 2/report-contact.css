@@ -120,3 +120,10 @@
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
+
+
+/* conditional updates validation */
+
+.contact-updates__error {
+  margin-top: calc(var(--space-16) * -1);
+}

@@ -110,9 +110,9 @@
 
             <textarea
               id="reportDescription"
-              name="details"
               class="details-textarea"
-              aria-describedby="detailsHelp"
+              aria-describedby="detailsHelp detailsCount"
+              maxlength="500"
               placeholder="e.g. Large pothole beside the pedestrian crossing..."
               required
             ></textarea>
@@ -122,6 +122,13 @@
               id="detailsHelp"
             >
               Include anything that could help us identify or understand the issue.
+            </p>
+            <p
+              class="field__helper details-count"
+              id="detailsCount"
+              aria-live="polite"
+            >
+              0 / 500 characters
             </p>
 
           </div>
@@ -161,7 +168,7 @@
               type="file"
               id="reportPhoto"
               name="photo"
-              aria-describedby="photoHelp"
+              aria-describedby="photoHelp photoStatus"
               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
             >
 
@@ -171,7 +178,13 @@
             >
               Optional &middot; JPG or PNG &middot; Max 10 MB
             </p>
-
+            
+            <p
+              class="field__helper"
+              id="photoStatus"
+              role="status"
+              aria-live="polite"
+            ></p>
           </div>
 
 
@@ -209,6 +222,7 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script src="report-details.js"></script>
   <script type="module" src="../js/firebase.js"></script>
 
 

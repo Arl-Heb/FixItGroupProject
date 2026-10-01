@@ -33,7 +33,7 @@
 </head>
 
 
-<body>
+<body class="supports-desktop">
 
   <div class="page">
 
@@ -103,8 +103,7 @@
 
         <form
           id="contactForm"
-          action="../Georgia Page 3/report-check.html"
-          method="get"
+          novalidate
         >
 
 
@@ -123,7 +122,6 @@
               class="field__input"
               type="text"
               id="contactName"
-              name="name"
               placeholder="Your name"
               autocomplete="name"
               aria-describedby="nameHelp"
@@ -154,10 +152,9 @@
               class="field__input"
               type="email"
               id="contactEmail"
-              name="email"
               placeholder="name@example.com"
               autocomplete="email"
-              aria-describedby="emailHelp"
+              aria-describedby="emailHelp updatesError"
             >
 
             <p
@@ -185,10 +182,9 @@
               class="field__input"
               type="tel"
               id="contactPhone"
-              name="phone"
               placeholder="e.g. 021 123 4567"
               autocomplete="tel"
-              aria-describedby="phoneHelp"
+              aria-describedby="phoneHelp updatesError"
             >
 
             <p
@@ -208,8 +204,8 @@
             <input
               class="contact-updates__checkbox"
               type="checkbox"
-              name="updates"
-              value="yes"
+              id="contactUpdates"
+              aria-describedby="updatesError"
             >
 
             <span>
@@ -217,6 +213,15 @@
             </span>
 
           </label>
+
+          <p
+            class="field__helper field__helper--error contact-updates__error"
+            id="updatesError"
+            role="alert"
+            hidden
+          >
+            Enter an email address or phone number to receive updates.
+          </p>
 
 
         </form>
@@ -252,6 +257,7 @@
 
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
+  <script src="report-contact.js"></script>
   <script type="module" src="../js/firebase.js"></script>
 
 

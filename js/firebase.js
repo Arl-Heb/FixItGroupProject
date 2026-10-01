@@ -344,7 +344,7 @@ function setupReviewPage() {
       const missingDetails = error.message && error.message.startsWith("The report is missing");
       errorAlert.querySelector(".alert__message").textContent = missingDetails
         ? error.message
-        : "The report could not be sent. Please try again.";
+        : "The report could not be sent. Your draft is still saved. Please try again.";
       errorAlert.hidden = false;
       errorAlert.scrollIntoView({ behavior: "smooth", block: "center" });
       button.disabled = false;
