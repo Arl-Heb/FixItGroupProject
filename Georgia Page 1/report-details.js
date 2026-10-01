@@ -15,6 +15,15 @@ const photoStatus =
 const photoBox =
   document.querySelector(".photo-upload");
 
+// Restore saved description before updating the character counter
+if (description && window.fixit) {
+  const savedDescription =
+    window.fixit.get("description");
+
+  if (savedDescription) {
+    description.value = savedDescription;
+  }
+}
 
 // Character counter
 function updateCharacterCount() {
@@ -99,7 +108,7 @@ if (photoInput && photoStatus) {
         photoInput.value = "";
 
         photoStatus.textContent =
-          "The photo must be smaller than 10 MB.";
+          "The photo must be 10 MB or smaller.";
 
         photoStatus.classList.add(
           "field__helper--error"
