@@ -99,11 +99,19 @@ export async function createAccount(email, password, fullName) {
 
 // sign in with the chosen session length from the Keep me signed in checkbox
 export async function signInWithEmail(email, password, keepSignedIn) {
-  const { auth } = getServices();
+  const { auth, db } = getServices();
+  const currentUser = auth.currentUser || await waitForInitialAuth(auth);
+
+  // Read guest reports before signing in, while the guest still has permission to access them.
+  const guestReports = await getGuestReports(db, currentUser);
+
   // Local persistence survives closing the browser; session persistence does not.
   const persistence = keepSignedIn ? browserLocalPersistence : browserSessionPersistence;
   await setPersistence(auth, persistence);
   const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+  // Copy any guest reports into the existing account after the user ID changes.
+  await copyGuestReports(db, userCredential.user.uid, guestReports);
   return userCredential.user;
 }
 
@@ -133,6 +141,32 @@ function optionalNumber(value) {
 // keep every report inside the collection belonging to the current user ID
 function reportPath(db, userId) {
   return collection(db, "users", userId, "reports");
+}
+
+// collect reports that belong to the temporary guest account before it is replaced
+async function getGuestReports(db, user) {
+  if (!user || !user.isAnonymous) return [];
+
+  const snapshot = await getDocs(reportPath(db, user.uid));
+  return snapshot.docs.map(function (reportDocument) {
+    return {
+      id: reportDocument.id,
+      data: reportDocument.data()
+    };
+  });
+}
+
+// preserve each report ID while copying guest reports into the signed-in account
+async function copyGuestReports(db, userId, guestReports) {
+  for (const report of guestReports) {
+    const accountReport = doc(db, "users", userId, "reports", report.id);
+    const existingReport = await getDoc(accountReport);
+
+    // Avoid trying to overwrite a report if it was already copied previously.
+    if (!existingReport.exists()) {
+      await setDoc(accountReport, report.data);
+    }
+  }
 }
 
 // build a finished report from the form draft and save it for the current user
