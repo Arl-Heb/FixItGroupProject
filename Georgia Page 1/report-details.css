@@ -145,3 +145,18 @@
   line-height: 1;
   font-weight: 600;
 }
+
+
+/* character counter */
+
+.details-count {
+  justify-content: flex-end;
+}
+
+
+/* invalid photo state */
+
+.photo-upload.is-invalid {
+  border-color: var(--color-error-text);
+  background: var(--color-error-bg);
+}
