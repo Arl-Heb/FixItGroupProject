@@ -110,7 +110,10 @@
     header.innerHTML =
       '<div class="site-header__left">' +
         backButton +
-        '<img src="../assets/logo/fixit-logo-white.svg" alt="FixIt" class="site-header__logo">' +
+        // the logo goes back to Welcome, like most sites (agreed with the team)
+        '<a href="../Arleia Page 1/index.html" class="site-header__home" aria-label="FixIt home">' +
+          '<img src="../assets/logo/fixit-logo-white.svg" alt="" class="site-header__logo">' +
+        '</a>' +
       '</div>' +
       '<button type="button" class="site-header__icon-btn" data-menu-open aria-haspopup="dialog" aria-label="Menu">' +
         ICON_MENU +

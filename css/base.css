@@ -186,7 +186,18 @@ p {
 .site-header__left {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-8); /* a bit more room so the back arrow and logo link are not tapped by mistake */
+}
+
+/* the logo is a link back to Welcome */
+.site-header__home {
+  display: block;
+  border-radius: 4px;
+}
+
+.site-header__home:focus-visible {
+  outline: 2px solid var(--color-text-on-action);
+  outline-offset: 4px;
 }
 
 /* the FixIt logo inside the header, sized to fit the 64px bar */
