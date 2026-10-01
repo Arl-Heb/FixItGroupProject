@@ -52,8 +52,8 @@
      Remembers the signed in email so the menu can show Log out.
      "Keep me signed in" saves it in localStorage (stays after the browser
      closes), otherwise sessionStorage (cleared when the tab closes).
-     Note: sign in is a demo for now, the real account check (Firebase)
-     still needs switching on.
+     The real account is handled by Firebase (js/firebase.js), this is just
+     so the menu knows which links to show.
 
          fixit.signIn("jane@example.com", true)
          fixit.account()   - the signed in email, or "" if nobody is
@@ -363,8 +363,17 @@
   // log out: forget the account, then go to Welcome with a short message
   const logOutBtn = menu.querySelector("[data-log-out]");
   if (logOutBtn) {
-    logOutBtn.addEventListener("click", function () {
+    logOutBtn.addEventListener("click", async function () {
+      logOutBtn.disabled = true;
       fixit.signOut();
+
+      // also sign out of the real account (Firebase). It is only loaded when
+      // needed, so pages without accounts stay fast
+      try {
+        const accounts = await import("../js/firebase.js");
+        await accounts.signOutUser();
+      } catch (e) {}
+
       window.location.href = "../Arleia Page 1/index.html?loggedout=1";
     });
   }

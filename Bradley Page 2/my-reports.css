@@ -20,6 +20,16 @@
   background: var(--color-error-bg);
 }
 
+.reports-message--empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.reports-message__button {
+  width: 100%;
+}
+
 /* white outer card containing one report */
 .report-card {
   position: relative;
@@ -139,4 +149,12 @@
 .report-card__button:hover {
   cursor: pointer;
   background: var(--color-bg-hover);
+}
+
+/* desktop screen responsive layout */
+@media (min-width: 1100px) {
+  body.supports-desktop .page__content {
+    max-width: 600px;
+    padding-top: var(--space-48);
+  }
 }
