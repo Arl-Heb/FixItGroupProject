@@ -269,6 +269,7 @@
         placePin(pin.getLatLng(), { lookUp: true });
       });
 
+      // js interaction
       // keyboard users can move the pin too: tab to it, then use the arrow keys.
       // Each press nudges it a few metres, and the address updates once they stop
       let nudgeTimer = null;
@@ -369,6 +370,7 @@
       updateAddress();
     }
 
+    // js interaction
     /* ---- the GPS button (Geolocation API) ----
        Location is only ever asked for when they press the button. */
     useLocationBtn.addEventListener("click", function () {
@@ -471,6 +473,7 @@
     let suggestRequest = null;
     let picked = "";            // the last suggestion chosen, so it is not looked up twice
 
+    // js interaction
     // waits until they pause typing, then asks for up to 5 Auckland addresses
     addressInput.addEventListener("input", function () {
       clearTimeout(suggestTimer);
@@ -538,6 +541,7 @@
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
         option.textContent = item.label;
+        // js interaction
         // mousedown, not click, so the box does not lose focus first
         option.addEventListener("mousedown", function (event) {
           event.preventDefault();
@@ -578,6 +582,7 @@
       closeSuggestions();
     }
 
+    // js interaction
     addressInput.addEventListener("keydown", function (event) {
       const open = !addressList.hidden;
 
@@ -602,6 +607,7 @@
 
     addressInput.addEventListener("blur", closeSuggestions);
 
+    // js interaction
     // once they finish typing (leave the box) move the pin to match, unless
     // they picked a suggestion, which has already moved it
     addressInput.addEventListener("change", function () {
@@ -613,6 +619,7 @@
       fixit.save("landmark", landmarkInput.value);
     });
 
+    // js interaction
     // confirming marks the spot as checked
     confirmBtn.addEventListener("click", function () {
       confirmBtn.classList.add("is-confirmed");
@@ -641,6 +648,7 @@
       addressInput.focus({ preventScroll: true });
     }
 
+    // js interaction
     // Continue checks the address is there, then carries everything to the next step
     continueBtn.addEventListener("click", function () {
       if (!addressInput.value.trim()) {

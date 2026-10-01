@@ -145,6 +145,7 @@
     const googleBtn = document.getElementById("googleBtn");
     const signInNote = document.getElementById("signInNote");
 
+    // js interaction
     // show or hide the password
     togglePassword.addEventListener("click", function () {
       const showing = password.type === "text";
@@ -154,6 +155,7 @@
       password.focus();
     });
 
+    // js interaction
     // clear an error as soon as they start fixing it
     email.addEventListener("input", function () {
       emailError.hidden = true;
@@ -165,6 +167,7 @@
       passwordBox.classList.remove("is-invalid");
     });
 
+    // js interaction
     // check the fields before asking the account service to sign the user in
     loginBtn.addEventListener("click", function () {
       signInNote.hidden = true;
@@ -198,6 +201,7 @@
       signIn();
     });
 
+    // js interaction
     // send reset instructions once the user has entered a valid email address
     document.getElementById("forgotLink").addEventListener("click", async function (event) {
       event.preventDefault();
@@ -222,6 +226,7 @@
       forgotNote.hidden = false;
     });
 
+    // js interaction
     // Google login is not connected yet, so explain which options are available
     googleBtn.addEventListener("click", function () {
       showSignInMessage("Google sign-in unavailable", "Use your email and password, or create an account.", true);

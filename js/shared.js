@@ -209,6 +209,7 @@
      3. MAKING IT ALL WORK
      ============================================================ */
 
+  // js interaction
   // the back arrow goes back a step, so it lands wherever you actually came from
   document.querySelectorAll("[data-back]").forEach(function (control) {
     control.addEventListener("click", function (event) {
@@ -285,20 +286,24 @@
     setTimeout(finish, 400);   // backup in case the browser skips the event
   }
 
+  // js interaction
   document.querySelectorAll("[data-menu-open]").forEach(function (btn) {
     btn.addEventListener("click", openMenu);
   });
 
+  // js interaction
   document.querySelectorAll("[data-menu-close]").forEach(function (btn) {
     btn.addEventListener("click", closeMenu);
   });
 
+  // js interaction
   // Esc closes it - we take over so it still slides out instead of vanishing
   menu.addEventListener("cancel", function (event) {
     event.preventDefault();
     closeMenu();
   });
 
+  // js interaction
   // swipe the drawer away with your finger, like a real app
   let startX = 0, startY = 0, movedX = 0, dragging = false, decided = false;
 
@@ -347,6 +352,7 @@
   panel.addEventListener("pointerup", endDrag);
   panel.addEventListener("pointercancel", endDrag);
 
+  // js interaction
   // help answers open and close inside the menu
   document.querySelectorAll(".faq__q").forEach(function (question) {
     question.addEventListener("click", function () {
@@ -360,6 +366,7 @@
   const accountEmail = menu.querySelector(".menu__account-email");
   if (accountEmail) accountEmail.textContent = signedInAs;
 
+  // js interaction
   // log out: forget the account, then go to Welcome with a short message
   const logOutBtn = menu.querySelector("[data-log-out]");
   if (logOutBtn) {

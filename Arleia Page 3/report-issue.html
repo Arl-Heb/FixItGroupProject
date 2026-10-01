@@ -349,11 +349,13 @@
       }
     }
 
+    // js interaction
     // this covers clicking AND arrow keys, because real radios fire change either way
     radios.forEach(function (input) {
       input.addEventListener("change", updateChoice);
     });
 
+    // js interaction
     subRadios.forEach(function (input) {
       input.addEventListener("change", updateSubChoice);
     });
@@ -369,6 +371,7 @@
         : left + " characters left.";
     }
 
+    // js interaction
     // keep what they type, and drop the error as soon as they start fixing it
     otherInput.addEventListener("input", function () {
       updateCount();
@@ -404,6 +407,7 @@
 
     restore();
 
+    // js interaction
     // Continue checks the answers first, then carries them to step 2
     continueBtn.addEventListener("click", function () {
       const chosen = picked();
@@ -453,6 +457,7 @@
     const urgent = document.getElementById("urgent");
     const urgentToggle = document.getElementById("urgentToggle");
 
+    // js interaction
     urgentToggle.addEventListener("click", function () {
       const isOpen = urgent.classList.toggle("is-open");
       urgentToggle.setAttribute("aria-expanded", isOpen);
