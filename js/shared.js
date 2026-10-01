@@ -48,6 +48,39 @@
     all: readReport
   };
 
+  /* ---- who is signed in ----
+     Remembers the signed in email so the menu can show Log out.
+     "Keep me signed in" saves it in localStorage (stays after the browser
+     closes), otherwise sessionStorage (cleared when the tab closes).
+     Note: sign in is a demo for now, the real account check (Firebase)
+     still needs switching on.
+
+         fixit.signIn("jane@example.com", true)
+         fixit.account()   - the signed in email, or "" if nobody is
+         fixit.signOut()                                                   */
+  const ACCOUNT_KEY = "fixit-account";
+
+  fixit.signIn = function (email, keep) {
+    try {
+      (keep ? localStorage : sessionStorage).setItem(ACCOUNT_KEY, email);
+    } catch (e) {}
+  };
+
+  fixit.account = function () {
+    try {
+      return localStorage.getItem(ACCOUNT_KEY) || sessionStorage.getItem(ACCOUNT_KEY) || "";
+    } catch (e) {
+      return "";
+    }
+  };
+
+  fixit.signOut = function () {
+    try {
+      localStorage.removeItem(ACCOUNT_KEY);
+      sessionStorage.removeItem(ACCOUNT_KEY);
+    } catch (e) {}
+  };
+
   /* ============================================================
      1. THE HEADER  (back arrow, logo, hamburger)
      ============================================================ */
@@ -126,6 +159,18 @@
      '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path>']
   ];
 
+  // the Account part of the menu changes depending on whether someone is signed in
+  const signedInAs = fixit.account();
+  const accountHtml = signedInAs
+    ? '<p class="menu__account">Signed in as <span class="menu__account-email"></span></p>' +
+      '<ul class="menu__list">' +
+        '<li><button type="button" class="menu__link menu__link--button" data-log-out>Log out</button></li>' +
+      '</ul>'
+    : '<ul class="menu__list">' +
+        '<li><a class="menu__link" href="../Arleia Page 5/login.html">Log in</a></li>' +
+        '<li><a class="menu__link" href="../Bradley Page 4/create-account.html">Create an account</a></li>' +
+      '</ul>';
+
   let socialHtml = '<ul class="menu__social">';
   SOCIAL.forEach(function (item) {
     const outside = item[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "";
@@ -151,10 +196,7 @@
             '<li><a class="menu__link" href="../Bradley Page 2/my-reports.html">My reports</a></li>' +
           '</ul>' +
           '<p class="menu__heading">Account</p>' +
-          '<ul class="menu__list">' +
-            '<li><a class="menu__link" href="../Arleia Page 5/login.html">Log in</a></li>' +
-            '<li><a class="menu__link" href="../Bradley Page 4/create-account.html">Create an account</a></li>' +
-          '</ul>' +
+          accountHtml +
           '<p class="menu__heading">Help</p>' +
           helpHtml +
           '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
@@ -314,9 +356,36 @@
     });
   });
 
+  // show the signed in email (set as text, so an odd email can't break the menu)
+  const accountEmail = menu.querySelector(".menu__account-email");
+  if (accountEmail) accountEmail.textContent = signedInAs;
+
+  // log out: forget the account, then go to Welcome with a short message
+  const logOutBtn = menu.querySelector("[data-log-out]");
+  if (logOutBtn) {
+    logOutBtn.addEventListener("click", function () {
+      fixit.signOut();
+      window.location.href = "../Arleia Page 1/index.html?loggedout=1";
+    });
+  }
+
+  // the "You've been logged out" message, shown at the bottom for a few seconds
+  if (new URLSearchParams(window.location.search).get("loggedout") === "1") {
+    const toast = document.createElement("p");
+    toast.className = "toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = "You\u2019ve been logged out.";
+    document.body.appendChild(toast);
+    window.setTimeout(function () { toast.classList.add("is-hiding"); }, 3500);
+    window.setTimeout(function () { toast.remove(); }, 4000);
+
+    // tidy the address bar so a refresh doesn't show the message again
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+
   // tick the page you are already on so you know where you are
   const here = window.location.pathname.split("/").pop();
-  document.querySelectorAll(".menu__link").forEach(function (link) {
+  document.querySelectorAll("a.menu__link").forEach(function (link) {
     if (link.getAttribute("href").split("/").pop() === here) {
       link.setAttribute("aria-current", "page");
     }

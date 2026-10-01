@@ -214,6 +214,10 @@
     // check (Firebase Authentication) still needs switching on, so any valid
     // looking email and password gets through for now
     function signIn(button, busyText) {
+      // remember who signed in so the menu shows Log out
+      const keep = document.getElementById("keepSignedIn").checked;
+      fixit.signIn(button === googleBtn ? "Google account" : email.value.trim(), keep);
+
       loginBtn.disabled = true;
       googleBtn.disabled = true;
       button.setAttribute("aria-busy", "true");

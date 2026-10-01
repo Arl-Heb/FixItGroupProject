@@ -456,6 +456,37 @@ p {
   box-shadow: inset 3px 0 0 var(--color-action-primary);
 }
 
+/* Log out is a button (it does something, it doesn't go to a page), so it
+   loses the browser's button look and matches the links around it */
+.menu__link--button {
+  width: 100%;
+  font-family: var(--font-body);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.menu__link--button:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+
+/* "Signed in as ..." under the Account heading */
+.menu__account {
+  margin: 0;
+  padding: 0 var(--space-24) var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.menu__account-email {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
 /* small grey label above each group of links */
 .menu__heading {
   margin: 0;
@@ -600,10 +631,44 @@ p {
 }
 
 /* skip the sliding for anyone who has animations turned off */
+/* short message that pops up at the bottom, e.g. after logging out */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-24) + env(safe-area-inset-bottom));
+  z-index: 200;
+  max-width: calc(100% - var(--space-48));
+  width: max-content;      /* stays on one line when it fits */
+  margin: 0;
+  padding: var(--space-12) var(--space-24);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--color-text-on-action);
+  background: var(--color-brand-navy);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 24px rgba(17, 38, 61, 0.25);
+  transform: translateX(-50%);
+  animation: toast-in 0.3s ease;
+  transition: opacity 0.4s ease;
+}
+
+.toast.is-hiding {
+  opacity: 0;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu__panel,
   .menu__scrim {
     transition: none;
+  }
+
+  .toast {
+    animation: none;
   }
 
   .faq__a,
