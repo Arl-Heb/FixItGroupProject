@@ -71,8 +71,19 @@
           <ol class="report-history" id="reportHistory" reversed></ol>
         </section>
 
-        <!-- add information button functionality will be added in Mission X-->
-        <button type="button" class="btn btn--outline add-information">Add information</button>
+        <!-- an alert message explaining that adding more information is currently unavailable when the button is pressed -->
+        <!-- I wanted to keep this button here as it matched my design but didn't want it to be unresponsive-->
+        <div class="add-information-actions">
+          <div class="alert alert--info" id="addInformationNote" role="status" hidden>
+            <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="11" x2="12" y2="16"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <p class="alert__message">Adding extra information is currently unavailable.</p>
+          </div>
+          <button type="button" class="btn btn--outline add-information" id="addInformationButton" aria-controls="addInformationNote" aria-expanded="false">Add information</button>
+        </div>
       </div>
     
     <!-- ==============================================================
@@ -89,6 +100,15 @@
 
     const content = document.getElementById("reportContent");
     const message = document.getElementById("viewReportMessage");
+    const addInformationButton = document.getElementById("addInformationButton");
+    const addInformationNote = document.getElementById("addInformationNote");
+
+    // show a message stating that adding more report information is currently unavailable
+    addInformationButton.addEventListener("click", function () {
+      addInformationNote.hidden = false;
+      addInformationButton.setAttribute("aria-expanded", "true");
+      addInformationNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
 
     function toDate(value) {
       if (value && typeof value.toDate === "function") return value.toDate();

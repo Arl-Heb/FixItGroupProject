@@ -149,9 +149,11 @@
   white-space: pre;
 }
 
-/* fills the spare vertical space on taller screens */
-.add-information {
-  flex-shrink: 0;
+/* keeps the unavailable message and button together at the bottom of the page */
+.add-information-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
   margin-top: auto;
 }
 
