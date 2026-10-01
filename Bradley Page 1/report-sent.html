@@ -37,8 +37,10 @@
       <h1>Report received</h1>
       <p>Thank you for helping the community!</p>
 
+      <p class="report-message" id="reportMessage" role="status">Loading your report…</p>
+
       <!-- summary of the report that was just sent with a reference number -->
-      <section class="reference-card" aria-labelledby="reference-label">
+      <section class="reference-card" id="referenceCard" aria-labelledby="reference-label" hidden>
         <!-- peer review from Arleia: changed from h3 to p so the headings no longer skip a level -->
         <p class="reference-card__label" id="reference-label">Your reference number:</p>
 
@@ -98,22 +100,48 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
   <script type="module">
-    const report = JSON.parse(sessionStorage.getItem("fixit-last-report"));
+    import { getMyReport } from "../js/firebase.js";
 
-    if (report) {
+    const reportMessage = document.getElementById("reportMessage");
+    const referenceCard = document.getElementById("referenceCard");
+
+    // read the temporary copy only when it belongs to the report in the link
+    function getStoredReport(reportId) {
+      try {
+        const storedReport = JSON.parse(sessionStorage.getItem("fixit-last-report"));
+        if (!storedReport) return null;
+        return !reportId || storedReport.id === reportId ? storedReport : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    // Firestore dates and the temporary stored date use different formats
+    function toDate(value) {
+      if (value && typeof value.toDate === "function") return value.toDate();
+      return value ? new Date(value) : null;
+    }
+
+    // fill the card and connect its Copy button once the report has loaded
+    function showReport(report) {
       const reference = document.getElementById("sentReference");
       const copyButton = document.getElementById("copyReference");
-      const reportedDate = new Intl.DateTimeFormat("en-NZ", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      }).format(new Date(report.createdAt));
+      const createdAt = toDate(report.createdAt);
+      const reportedDate = createdAt && !Number.isNaN(createdAt.getTime())
+        ? new Intl.DateTimeFormat("en-NZ", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          }).format(createdAt)
+        : "Date unavailable";
 
       reference.textContent = report.referenceNumber;
       document.getElementById("sentIssue").textContent = report.issueType;
       document.getElementById("sentAddress").textContent = report.address;
       document.getElementById("sentDate").textContent = "Reported on " + reportedDate;
       copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
+      reportMessage.hidden = true;
+      referenceCard.hidden = false;
 
       // copy the reference number to the clipboard
       async function copyReferenceNumber() {
@@ -162,6 +190,33 @@
         }, 2000);
       });
     }
+
+    // use the report ID in the URL first, then fall back to the same-tab copy
+    async function loadReport() {
+      const reportId = new URLSearchParams(window.location.search).get("id");
+      let report = null;
+
+      if (reportId) {
+        try {
+          report = await getMyReport(reportId);
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      if (!report) report = getStoredReport(reportId);
+
+      if (!report) {
+        reportMessage.textContent = "This report could not be loaded. Open My reports to find it again.";
+        reportMessage.classList.add("report-message--error");
+        reportMessage.setAttribute("role", "alert");
+        return;
+      }
+
+      showReport(report);
+    }
+
+    loadReport();
   </script>
 </body>
 </html>
