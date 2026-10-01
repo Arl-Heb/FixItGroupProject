@@ -27,6 +27,7 @@ import {
   Timestamp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
+// Bradley's Web API - Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyDnaPJe7ikMWUu4Np9yuKAuxS8i7cktjO4",
   authDomain: "fixit-7886d.firebaseapp.com",
