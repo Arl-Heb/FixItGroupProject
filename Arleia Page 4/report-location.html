@@ -15,6 +15,7 @@
   <title>FixIt - Add Location</title>
   <meta name="description" content="FixIt - report street and community issues to the Council.">
   <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+  <!-- security feature -->
   <!-- below is the map library, loaded before our own styles so ours win -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -169,6 +170,7 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
 
+  <!-- security feature -->
   <!-- below is the map library itself -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -335,6 +337,7 @@
       try {
         // look inside Auckland first, so "Queen Street" finds the Auckland one, as it shows Auckland nice and big on map
         const box = [AUCKLAND.west, AUCKLAND.north, AUCKLAND.east, AUCKLAND.south].join(",");
+        // security feature
         const base = LOOKUP + "/search?format=jsonv2&limit=1&countrycodes=nz&q=" + encodeURIComponent(text);
         let response = await fetch(base + "&viewbox=" + box + "&bounded=1");
         if (!response.ok) throw new Error("lookup failed");
@@ -381,6 +384,7 @@
         return;
       }
 
+      // security feature
       // browsers only share location on a secure (https) page, so opening the
       // file straight from a folder will not work. The live site is fine
       if (!window.isSecureContext) {
@@ -443,6 +447,7 @@
     function updateAddress() {
       const typed = addressInput.value.trim();
 
+      // security feature
       addressPreview.textContent = typed || "No location chosen yet";
       addressPreview.classList.toggle("is-empty", !typed);
       confirmBtn.disabled = !typed;
@@ -491,6 +496,7 @@
       suggestRequest = new AbortController();
 
       const box = [AUCKLAND.west, AUCKLAND.south, AUCKLAND.east, AUCKLAND.north].join(",");
+      // security feature
       const url = SUGGEST + "?limit=5&lang=en&bbox=" + box +
                   "&lat=" + START[0] + "&lon=" + START[1] + "&q=" + encodeURIComponent(text);
       try {
@@ -540,6 +546,7 @@
         option.id = "addressOption" + i;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
+        // security feature
         option.textContent = item.label;
         // js interaction
         // mousedown, not click, so the box does not lose focus first

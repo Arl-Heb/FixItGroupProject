@@ -13,6 +13,7 @@
 
 (function () {
 
+  // security feature
   /* ---- carrying the report between steps ----
      One place for the answers people type, so every page in the flow saves and
      reads them the same way instead of inventing its own key names. It goes in
@@ -48,6 +49,7 @@
     all: readReport
   };
 
+  // security feature
   /* ---- who is signed in ----
      Remembers the signed in email so the menu can show Log out.
      "Keep me signed in" saves it in localStorage (stays after the browser
@@ -173,6 +175,7 @@
 
   let socialHtml = '<ul class="menu__social">';
   SOCIAL.forEach(function (item) {
+    // security feature
     const outside = item[1].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "";
     socialHtml +=
       '<li><a class="menu__social-link" href="' + item[1] + '" aria-label="' + item[0] + '"' + outside + '>' +
@@ -362,6 +365,7 @@
     });
   });
 
+  // security feature
   // show the signed in email (set as text, so an odd email can't break the menu)
   const accountEmail = menu.querySelector(".menu__account-email");
   if (accountEmail) accountEmail.textContent = signedInAs;
@@ -372,6 +376,7 @@
   if (logOutBtn) {
     logOutBtn.addEventListener("click", async function () {
       logOutBtn.disabled = true;
+      // security feature
       fixit.signOut();
 
       // also sign out of the real account (Firebase). It is only loaded when
