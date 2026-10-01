@@ -34,7 +34,8 @@ if (description) {
 }
 
 
-// Photo validation
+// Web API: File API
+// Reads the selected file's type, size and name for client-side validation.
 if (photoInput && photoStatus) {
 
   photoInput.addEventListener(
