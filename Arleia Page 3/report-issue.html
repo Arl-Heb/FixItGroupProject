@@ -388,14 +388,21 @@
     function restore() {
       const fromLink = new URLSearchParams(window.location.search).get("issue");
       const saved = fromLink || fixit.get("issue");
+      let savedSub = fixit.get("otherType");
 
       if (saved) {
         radios.forEach(function (input) {
           if (input.value === saved) input.checked = true;
         });
+
+        // a link can also name something from the second list, like ?issue=Fallen tree
+        subRadios.forEach(function (input) {
+          if (input.value !== saved) return;
+          document.querySelector('.choice-card__input[value="' + OTHER + '"]').checked = true;
+          savedSub = saved;
+        });
       }
 
-      const savedSub = fixit.get("otherType");
       if (savedSub) {
         subRadios.forEach(function (input) {
           if (input.value === savedSub) input.checked = true;
@@ -422,8 +429,6 @@
         return;
       }
 
-      let issue = chosen.value;
-
       if (chosen.value === OTHER) {
         const sub = pickedSub();
 
@@ -442,18 +447,13 @@
             otherInput.focus();
             return;
           }
-        } else {
-          // they picked a proper category, so send that instead of just "Other"
-          issue = sub.value;
         }
       }
 
       // security feature
-      let next = "../Arleia Page 4/report-location.html?issue=" + encodeURIComponent(issue);
-      if (issue === OTHER) {
-        next += "&detail=" + encodeURIComponent(otherInput.value.trim());
-      }
-      window.location.href = next;
+      // every answer is already saved by fixit.save, so nothing goes in the link,
+      // where it would end up in browser history and server logs
+      window.location.href = "../Arleia Page 4/report-location.html";
     });
 
     // open and close the urgent contacts list without leaving the page

@@ -23,7 +23,8 @@
 
          fixit.save("address", "12 Main Street")
          fixit.get("address")    - the saved answer, or "" if there isn't one
-         fixit.all()             - every answer so far, as one object          */
+         fixit.all()             - every answer so far, as one object
+         fixit.clear()           - forget all of them                          */
   const REPORT_KEY = "fixit-report";
 
   function readReport() {
@@ -33,6 +34,9 @@
       return {};
     }
   }
+
+  // what report-sent.html shows after sending. Kept separately from the answers
+  const SENT_KEY = "fixit-last-report";
 
   window.fixit = {
     save: function (field, value) {
@@ -46,7 +50,14 @@
       const value = readReport()[field];
       return value === undefined || value === null ? "" : value;
     },
-    all: readReport
+    all: readReport,
+    // forgets every answer and the last report sent (used by Log out)
+    clear: function () {
+      try {
+        sessionStorage.removeItem(REPORT_KEY);
+        sessionStorage.removeItem(SENT_KEY);
+      } catch (e) {}
+    }
   };
 
   // security feature
@@ -63,6 +74,7 @@
   const ACCOUNT_KEY = "fixit-account";
 
   fixit.signIn = function (email, keep) {
+    fixit.signOut();   // so an older email saved on this device is never shown instead
     try {
       (keep ? localStorage : sessionStorage).setItem(ACCOUNT_KEY, email);
     } catch (e) {}
@@ -127,7 +139,7 @@
   // the help questions that open inside the menu
   const HELP = [
     ["What happens after I report?",
-     "It goes to the Council with the location and photo you added. You can follow it under My reports."],
+     "It goes to the Council with the location and details you added. You can follow it under My reports."],
     ["How long does it take?",
      "Safety hazards get looked at first. Things like graffiti or a full bin usually take a bit longer."],
     ["Do I need an account?",
@@ -205,7 +217,7 @@
           accountHtml +
           '<p class="menu__heading">Help</p>' +
           helpHtml +
-          '<p class="menu__foot">Your location and photos are only used for the report you send. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
+          '<p class="menu__foot">Your location and details are only used for the report you send. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
           socialHtml +
         '</nav>' +
       '</div>' +
@@ -379,15 +391,24 @@
   if (logOutBtn) {
     logOutBtn.addEventListener("click", async function () {
       logOutBtn.disabled = true;
-      // security feature
-      fixit.signOut();
 
-      // also sign out of the real account (Firebase). It is only loaded when
+      // sign out of the real account first (Firebase). It is only loaded when
       // needed, so pages without accounts stay fast
       try {
         const accounts = await import("../js/firebase.js");
         await accounts.signOutUser();
-      } catch (e) {}
+      } catch (e) {
+        // security feature
+        // still signed in, so say so. Someone on a shared computer needs to know
+        logOutBtn.disabled = false;
+        logOutBtn.textContent = "Could not log out. Try again";
+        return;
+      }
+
+      // security feature
+      // forget the account, and any answers the next person could read
+      fixit.signOut();
+      fixit.clear();
 
       window.location.href = "../Arleia Page 1/index.html?loggedout=1";
     });

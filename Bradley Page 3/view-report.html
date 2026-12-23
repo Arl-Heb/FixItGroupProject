@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="view-report.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body class="supports-desktop">
@@ -154,7 +157,11 @@
         const date = toDate(entry.at);
 
         time.textContent = formatDate(entry.at, false);
-        if (date) time.dateTime = date.toISOString().slice(0, 10);
+        // en-CA writes the local date as 2026-12-23. toISOString uses UTC, which is
+        // still yesterday for most of a New Zealand morning, and fails on a bad date
+        if (date && !Number.isNaN(date.getTime())) {
+          time.dateTime = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+        }
         status.textContent = entry.status;
         item.append(time, status);
         history.append(item);

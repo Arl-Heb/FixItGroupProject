@@ -79,8 +79,9 @@
   <script>
     // A short pause is enough to read the logo. Nothing is actually loading yet,
     // so there is no reason to keep people waiting longer than that.
+    // replace, not href, so pressing Back on Welcome does not land here and bounce forward again.
     window.setTimeout(() => {
-      window.location.href = "../Arleia Page 1/index.html";
+      window.location.replace("../Arleia Page 1/index.html");
     }, 1200);
   </script>
 </body>

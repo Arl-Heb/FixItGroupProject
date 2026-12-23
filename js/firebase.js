@@ -4,7 +4,8 @@ import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   EmailAuthProvider,
-  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
   linkWithCredential,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -25,7 +26,10 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js";
+// The lite version only reads and saves, which is all FixIt does. It is about a
+// fifth of the size, and a save fails straight away with no signal instead of
+// waiting forever.
 
 // Bradley's Web API - Firebase
 const firebaseConfig = {
@@ -45,7 +49,11 @@ function getServices() {
   if (!services) {
     const app = initializeApp(firebaseConfig);
     services = {
-      auth: getAuth(app),
+      // the same storage getAuth() uses, without the pop-up sign-in code it
+      // loads from Google on every phone. Google sign-in will need that added back
+      auth: initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]
+      }),
       db: getFirestore(app)
     };
   }
@@ -64,10 +72,16 @@ function waitForInitialAuth(auth) {
   });
 }
 
+// the current account or guest, or null if this browser has neither
+async function getExistingUser() {
+  const { auth } = getServices();
+  return auth.currentUser || await waitForInitialAuth(auth);
+}
+
 // use the current account, or quietly make a guest account if there is not one yet
 async function getUser() {
   const { auth } = getServices();
-  const existingUser = auth.currentUser || await waitForInitialAuth(auth);
+  const existingUser = await getExistingUser();
 
   if (existingUser) return existingUser;
 
@@ -109,11 +123,21 @@ export async function signInWithEmail(email, password, keepSignedIn) {
   // Local persistence survives closing the browser; session persistence does not.
   const persistence = keepSignedIn ? browserLocalPersistence : browserSessionPersistence;
   await setPersistence(auth, persistence);
-  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  let userCredential;
+  try {
+    userCredential = await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    // A guest is still a guest after a wrong password. Put them back in permanent
+    // storage, or closing the browser would lose the reports they already sent.
+    await setPersistence(auth, browserLocalPersistence);
+    throw error;
+  }
 
   // Copy any guest reports into the existing account after the user ID changes.
-  await copyGuestReports(db, userCredential.user.uid, guestReports);
-  return userCredential.user;
+  // The person is signed in by now, so a report that will not copy is handed back
+  // to the page instead of making the whole log in look like it failed.
+  const missedReports = await copyGuestReports(db, userCredential.user.uid, guestReports);
+  return { user: userCredential.user, missedReports: missedReports };
 }
 
 // sign out of the account (used by Log out in the menu)
@@ -125,12 +149,30 @@ export async function signOutUser() {
 // ask the account service to email a secure password-reset link
 export async function resetPassword(email) {
   const { auth } = getServices();
-  await sendPasswordResetEmail(auth, email);
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error) {
+    // security feature
+    // do not give away which emails have an account
+    if (error.code !== "auth/user-not-found") throw error;
+  }
 }
 
+// security feature
+// the longest answer we save for each field. firestore.rules has the same numbers
+const LIMITS = {
+  issueType: 80,
+  address: 200,
+  landmark: 200,
+  description: 500,
+  contactName: 100,
+  contactEmail: 254,
+  contactPhone: 30
+};
+
 // tidy text before it is saved, and turn an optional map value into a real number
-function cleanText(value) {
-  return typeof value === "string" ? value.trim() : "";
+function cleanText(value, limit) {
+  return typeof value === "string" ? value.trim().slice(0, limit) : "";
 }
 
 function optionalNumber(value) {
@@ -158,36 +200,48 @@ async function getGuestReports(db, user) {
 }
 
 // preserve each report ID while copying guest reports into the signed-in account
-async function copyGuestReports(db, userId, guestReports) {
-  for (const report of guestReports) {
-    const accountReport = doc(db, "users", userId, "reports", report.id);
-    const existingReport = await getDoc(accountReport);
+async function copyGuestReport(db, userId, report) {
+  const accountReport = doc(db, "users", userId, "reports", report.id);
+  const existingReport = await getDoc(accountReport);
 
-    // Avoid trying to overwrite a report if it was already copied previously.
-    if (!existingReport.exists()) {
-      await setDoc(accountReport, report.data);
-    }
+  // Avoid trying to overwrite a report if it was already copied previously.
+  if (!existingReport.exists()) {
+    await setDoc(accountReport, report.data);
   }
+}
+
+// copy them all at once, try any that fail a second time, and return the
+// reference numbers of the ones that still did not make it
+async function copyGuestReports(db, userId, guestReports) {
+  const results = await Promise.all(guestReports.map(async function (report) {
+    try {
+      await copyGuestReport(db, userId, report);
+    } catch (firstError) {
+      try {
+        await copyGuestReport(db, userId, report);
+      } catch (error) {
+        console.error(error);
+        return report.data.referenceNumber;
+      }
+    }
+    return null;
+  }));
+
+  return results.filter(Boolean);
 }
 
 // build a finished report from the form draft and save it for the current user
 export async function saveReport(draft) {
-  const { db } = getServices();
-  const user = await getUser();
-  const newReport = doc(reportPath(db, user.uid));
-  const referenceNumber = "FX-" + newReport.id.slice(0, 6).toUpperCase();
-
   const report = {
-    referenceNumber: referenceNumber,
-    issueType: cleanText(draft.issueType),
-    address: cleanText(draft.address),
-    landmark: cleanText(draft.landmark),
-    description: cleanText(draft.description),
+    issueType: cleanText(draft.issueType, LIMITS.issueType),
+    address: cleanText(draft.address, LIMITS.address),
+    landmark: cleanText(draft.landmark, LIMITS.landmark),
+    description: cleanText(draft.description, LIMITS.description),
     latitude: optionalNumber(draft.latitude),
     longitude: optionalNumber(draft.longitude),
-    contactName: cleanText(draft.contactName),
-    contactEmail: cleanText(draft.contactEmail),
-    contactPhone: cleanText(draft.contactPhone),
+    contactName: cleanText(draft.contactName, LIMITS.contactName),
+    contactEmail: cleanText(draft.contactEmail, LIMITS.contactEmail),
+    contactPhone: cleanText(draft.contactPhone, LIMITS.contactPhone),
     wantsUpdates: Boolean(draft.wantsUpdates),
     status: "Received",
     latestMessage: "Report has been received.",
@@ -204,6 +258,12 @@ export async function saveReport(draft) {
     throw new Error("The report is missing its issue, address, or description. Please return to the earlier steps.");
   }
 
+  // checked first, so an unfinished report does not leave an unused guest account behind
+  const { db } = getServices();
+  const user = await getUser();
+  const newReport = doc(reportPath(db, user.uid));
+  report.referenceNumber = "FX-" + newReport.id.slice(0, 6).toUpperCase();
+
   await setDoc(newReport, report);
 
   return {
@@ -216,7 +276,9 @@ export async function saveReport(draft) {
 // load all reports for the current user, with the newest report first
 export async function getMyReports() {
   const { db } = getServices();
-  const user = await getUser();
+  const user = await getExistingUser();
+  if (!user) return [];   // nothing sent from this browser yet
+
   const reportsQuery = query(reportPath(db, user.uid), orderBy("createdAt", "desc"));
   const snapshot = await getDocs(reportsQuery);
 
@@ -230,7 +292,9 @@ export async function getMyReport(reportId) {
   if (!/^[A-Za-z0-9]{20}$/.test(reportId || "")) return null;
 
   const { db } = getServices();
-  const user = await getUser();
+  const user = await getExistingUser();
+  if (!user) return null;
+
   const snapshot = await getDoc(doc(db, "users", user.uid, "reports", reportId));
 
   if (!snapshot.exists()) return null;
@@ -239,66 +303,11 @@ export async function getMyReport(reportId) {
 
 const draftStore = window.fixit;
 
-// keep the issue and location values when the form moves between pages
-function saveQueryValues() {
-  const values = new URLSearchParams(window.location.search);
-  ["issue", "address", "landmark", "lat", "lng"].forEach(function (field) {
-    if (values.has(field)) draftStore.save(field, values.get(field));
-  });
-}
-
-// restore a saved answer without failing on pages that do not have that field
-function setFieldValue(id, value) {
-  const field = document.getElementById(id);
-  if (field && value !== undefined && value !== null) field.value = value;
-}
-
 // choose the specific issue name when someone picked Other community issue
 function issueName(draft) {
   if (draft.issue !== "Other community issue") return draft.issue || "";
   if (draft.otherType === "Something else") return draft.detail || draft.otherType;
   return draft.otherType || draft.issue;
-}
-
-// restore and save the description on the Details step
-function setupDetailsPage() {
-  const form = document.getElementById("detailsForm");
-  if (!form) return;
-
-  saveQueryValues();
-  const description = document.getElementById("reportDescription");
-  setFieldValue("reportDescription", draftStore.get("description"));
-
-  description.addEventListener("input", function () {
-    draftStore.save("description", description.value);
-  });
-
-  form.addEventListener("submit", function () {
-    draftStore.save("description", description.value.trim());
-  });
-}
-
-// restore and save the optional contact answers on the Contact step
-function setupContactPage() {
-  const form = document.getElementById("contactForm");
-  if (!form) return;
-
-  const name = document.getElementById("contactName");
-  const email = document.getElementById("contactEmail");
-  const phone = document.getElementById("contactPhone");
-  const updates = form.elements.updates;
-
-  setFieldValue("contactName", draftStore.get("name"));
-  setFieldValue("contactEmail", draftStore.get("email"));
-  setFieldValue("contactPhone", draftStore.get("phone"));
-  updates.checked = draftStore.get("updates") === true || draftStore.get("updates") === "true";
-
-  form.addEventListener("submit", function () {
-    draftStore.save("name", name.value.trim());
-    draftStore.save("email", email.value.trim());
-    draftStore.save("phone", phone.value.trim());
-    draftStore.save("updates", updates.checked);
-  });
 }
 
 // fill the review page, then save the confirmed report when Send report is pressed
@@ -337,9 +346,22 @@ function setupReviewPage() {
         wantsUpdates: currentDraft.updates
       });
 
-      sessionStorage.setItem("fixit-last-report", JSON.stringify(report));
-      sessionStorage.removeItem("fixit-report");
-      window.location.href = "../Bradley Page 1/report-sent.html?id=" + encodeURIComponent(report.id);
+      // the report is saved by now, so blocked storage must not look like a failed send
+      try {
+        // security feature
+        // only what the next page shows, so contact details are not left in the browser
+        sessionStorage.setItem("fixit-last-report", JSON.stringify({
+          id: report.id,
+          referenceNumber: report.referenceNumber,
+          issueType: report.issueType,
+          address: report.address,
+          createdAt: report.createdAt
+        }));
+        sessionStorage.removeItem("fixit-report");
+      } catch (storageError) {}
+
+      // replace, so Back does not return to an emptied review page
+      window.location.replace("../Bradley Page 1/report-sent.html?id=" + encodeURIComponent(report.id));
     } catch (error) {
       console.error(error);
       const missingDetails = error.message && error.message.startsWith("The report is missing");
@@ -354,7 +376,6 @@ function setupReviewPage() {
   });
 }
 
-// each setup function only runs on the page containing its matching form
-setupDetailsPage();
-setupContactPage();
+// only runs on the page containing the matching form. The Details and Contact
+// steps save their own answers, in report-details.js and report-contact.js
 setupReviewPage();

@@ -42,6 +42,46 @@ if (description) {
   updateCharacterCount();
 }
 
+// Save the description while typing, and tidy it before the next step
+const detailsForm =
+  document.getElementById("detailsForm");
+
+function checkDescription() {
+  // "required" accepts a description made only of spaces,
+  // which would then be missing when the report is sent
+  description.setCustomValidity(
+    description.value && !description.value.trim()
+      ? "Please describe what happened."
+      : ""
+  );
+}
+
+if (description && detailsForm && window.fixit) {
+  checkDescription();
+
+  description.addEventListener(
+    "input",
+    function () {
+      checkDescription();
+
+      window.fixit.save(
+        "description",
+        description.value
+      );
+    }
+  );
+
+  detailsForm.addEventListener(
+    "submit",
+    function () {
+      window.fixit.save(
+        "description",
+        description.value.trim()
+      );
+    }
+  );
+}
+
 
 // Web API: File API
 // Reads the selected file's type, size and name for client-side validation.
@@ -125,7 +165,8 @@ if (photoInput && photoStatus) {
 
 
       photoStatus.textContent =
-        "Selected: " + file.name;
+        "Selected: " + file.name +
+        ". Photos are not sent with reports yet, so describe what it shows above.";
 
     }
   );

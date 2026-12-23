@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="my-reports.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body class="supports-desktop">
@@ -70,7 +73,7 @@
     }
 
     function formatDate(value) {
-      const date = value && typeof value.toDate === "function" ? value.toDate() : new Date(value);
+      const date = value && typeof value.toDate === "function" ? value.toDate() : value ? new Date(value) : null;
       if (!date || Number.isNaN(date.getTime())) return "Date unavailable";
 
       return "Reported on " + new Intl.DateTimeFormat("en-NZ", {

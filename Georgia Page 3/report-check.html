@@ -25,6 +25,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
 
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap"
@@ -35,13 +38,16 @@
 
 <body class="supports-desktop">
 
+  <!-- lets keyboard and screen reader users skip the navigation and move to the main content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <div class="page">
 
     <!-- shared header (logo, back arrow, menu) - this one line builds it, leave it as is -->
     <header class="site-header" data-header></header>
 
 
-    <main class="page__content">
+    <main id="main" tabindex="-1" class="page__content">
 
       <!-- ==============================================================
 

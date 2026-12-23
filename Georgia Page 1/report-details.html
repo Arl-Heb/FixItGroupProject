@@ -35,6 +35,9 @@
 
 <body class="supports-desktop">
 
+  <!-- lets keyboard and screen reader users skip the navigation and move to the main content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <div class="page page--canvas">
 
 
@@ -42,7 +45,7 @@
     <header class="site-header" data-header></header>
 
 
-    <main class="page__content">
+    <main id="main" tabindex="-1" class="page__content">
 
 
       <!-- ==============================================================
@@ -167,7 +170,6 @@
               class="photo-upload__input"
               type="file"
               id="reportPhoto"
-              name="photo"
               aria-describedby="photoHelp photoStatus"
               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
             >
@@ -223,7 +225,6 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
   <script src="report-details.js"></script>
-  <script type="module" src="../js/firebase.js"></script>
 
 
 </body>

@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="create-account.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <body class="supports-desktop">
@@ -57,7 +60,7 @@
             <path d="M20 21a8 8 0 0 0-16 0"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
-          <input type="text" id="fullName" name="fullName" class="field__input" autocomplete="name" placeholder="Enter your full name">
+          <input type="text" id="fullName" name="fullName" class="field__input" autocomplete="name" maxlength="100" placeholder="Enter your full name">
         </div>
       </div>
 
@@ -143,7 +146,7 @@
       </label>
 
       <!-- below are the three buttons at the bottom of this page --> 
-      <a href="#" class="text-link-btn">Read Privacy Notice</a>
+      <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener" class="text-link-btn">Read Privacy Notice</a>
       <button type="button" class="btn btn--primary" id="createAccBtn">Create account</button>
       <a href="../Arleia Page 5/login.html" class="btn btn--outline">Already have an account? Log in</a>
 
@@ -297,6 +300,8 @@
           message = "Please enter a valid email address.";
         } else if (error.code === "auth/weak-password") {
           message = "Please choose a stronger password.";
+        } else if (error.code === "auth/network-request-failed") {
+          message = "FixIt could not connect. Check your internet and try again.";
         } else if (error.code === "auth/operation-not-allowed") {
           message = "Account creation is temporarily unavailable. Please try again later.";
         } else if (!error.code && error.message === "You are already signed in to an account.") {
