@@ -101,7 +101,10 @@ async function wire(page, map) {
     if (url.hostname === "nominatim.openstreetmap.org") {
       map.asked.push(url);
       const answer = await map[url.pathname.slice(1)](url);
-      return answer ? json(answer) : route.abort().catch(() => {});
+      // it knows every house, unless a test says otherwise
+      const [, number, road] = (url.searchParams.get("q") || "").match(/^(\d+\w*) ([^,]+)/) || [];
+      if (!answer) return route.abort().catch(() => {});
+      return json(Array.isArray(answer) ? answer.map(place => ({ address: { house_number: number, road }, ...place })) : answer);
     }
     if (url.hostname === "photon.komoot.io") {
       const found = await map.suggest(url);

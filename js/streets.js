@@ -93,11 +93,17 @@ export async function findStreets(text, near, limit) {
     return {
       label: [split.number, item.street.street].filter(Boolean).join(" ") + ", " + item.street.suburb,
       number: split.number,
+      street: item.street.street,
       exact: item.points === 0,
       lat: item.street.lat,
       lng: item.street.lng
     };
   });
+}
+
+// "Saint Heliers Bay Rd" and "St Heliers Bay Road" are the same street
+export function isSameStreet(a, b) {
+  return toWords(a).join(" ") === toWords(b).join(" ");
 }
 
 // the suburb a spot is in, going by the closest street

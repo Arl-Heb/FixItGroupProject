@@ -400,61 +400,108 @@
       }
     }
 
-    // address -> pin, used when someone types an address and moves on. If they picked
-    // one of our suggestions, street is where the middle of that street is
-    async function spotFromAddress(text, street) {
+    // address -> pin, used when someone types an address and moves on
+    async function spotFromAddress(text) {
       if (!map || !text) return;
       const lookup = ++latestLookup;
       picked = text;   // so pressing Enter and then leaving the box only asks once
+      const number = houseNumber(text);
+
+      // an address in our own list can be found on the right street
+      const street = number && await onlyStreet(text);
+      if (lookup !== latestLookup) return;
+      if (street) return spotFromHouse(street, lookup);
+
       try {
-        const limit = { signal: AbortSignal.timeout(LOOKUP_LIMIT) };
         // look inside Auckland first, so "Queen Street" finds the Auckland one, as it shows Auckland nice and big on map
-        const box = [AUCKLAND.west, AUCKLAND.north, AUCKLAND.east, AUCKLAND.south].join(",");
         // security feature
-        const base = LOOKUP + "/search?format=jsonv2&limit=1&countrycodes=nz&q=" + encodeURIComponent(text);
-        let response = await fetch(base + "&viewbox=" + box + "&bounded=1", limit);
-        if (!response.ok) throw new Error("lookup failed");
-        let results = await response.json();
+        let results = await search(text, AUCKLAND, 1);
 
         // nothing in Auckland? try the rest of New Zealand, and the warning will show
-        if (!results.length && !street) {
-          response = await fetch(base, limit);
-          if (!response.ok) throw new Error("lookup failed");
-          results = await response.json();
-        }
+        if (!results.length) results = await search(text, null, 1);
 
         if (lookup !== latestLookup) return;
         if (results.length) {
           placePin({ lat: Number(results[0].lat), lng: Number(results[0].lon) });
-          // a house number it does not know comes back as the street on its own
-          if (/^\d/.test(text) && results[0].category === "highway") warnStreetOnly();
+          // without the number it is only a guess, and can even be another street
+          if (number && !hasNumber(results[0], number)) {
+            showNote("warning", "We could not find that house number",
+              "The pin is our best guess. Drag it to the right spot, or tap it on the map.");
+          }
         } else {
-          await useStreet(text, street, lookup);
+          await useStreet(text, lookup);
         }
       } catch (e) {
         // not finding it is fine, the typed address still goes with the report
-        if (lookup === latestLookup) await useStreet(text, street, lookup);
+        if (lookup === latestLookup) await useStreet(text, lookup);
       }
     }
 
-    // the exact address was not found, so go to the middle of the street if our own
-    // list has just the one that matches. Otherwise the pin stays where it is
-    async function useStreet(text, street, lookup) {
-      if (!street) {
-        try {
-          const { findStreets } = await import("../js/streets.js");
-          const exact = (await findStreets(text, { lat: START[0], lng: START[1] }, 5))
-            .filter(function (item) { return item.exact; });
-          if (exact.length === 1) street = exact[0];
-        } catch (e) {}
-      }
+    // a house on a street from our own list. Nominatim gets muddled if the suburb is not
+    // the one it uses, so ask for the number and street near where we know the street is
+    async function spotFromHouse(street, lookup) {
+      let house = null;
+      try {
+        const { isSameStreet } = await import("../js/streets.js");
+        const reach = 0.03;   // about 3 km each way
+        const around = { west: street.lng - reach, north: street.lat + reach, east: street.lng + reach, south: street.lat - reach };
+        // the 3 in 3/12 is a flat, and the map only knows the building
+        const number = houseNumber(street.number);
+        const results = await search(number + " " + street.street, around, 10);
+        house = results.find(function (place) {
+          return hasNumber(place, number) && isSameStreet(place.address.road || "", street.street);
+        });
+      } catch (e) {}   // no signal, so the street will have to do
+
       if (lookup !== latestLookup) return;
-      if (!street) {
-        checkOldPin();
-        return;
+      if (house) {
+        placePin({ lat: Number(house.lat), lng: Number(house.lon) });
+      } else {
+        placePin(street);
+        warnStreetOnly();
       }
-      placePin(street);
-      if (/^\d/.test(text)) warnStreetOnly();
+    }
+
+    // one question to Nominatim, kept inside a box on the map if there is one
+    async function search(text, box, howMany) {
+      // security feature
+      const url = LOOKUP + "/search?format=jsonv2&addressdetails=1&countrycodes=nz&limit=" + howMany + "&q=" + encodeURIComponent(text) +
+        (box ? "&bounded=1&viewbox=" + [box.west, box.north, box.east, box.south].join(",") : "");
+      const response = await fetch(url, { signal: AbortSignal.timeout(LOOKUP_LIMIT) });
+      if (!response.ok) throw new Error("lookup failed");
+      return response.json();
+    }
+
+    // the 12 in "12 Queen Street", and in "3/12 Queen Street"
+    function houseNumber(text) {
+      const match = text.match(/^(?:\d+[a-z]?\s*\/\s*)?(\d+[a-z]?)(?=\s|$)/i);
+      return match ? match[1].toLowerCase() : "";
+    }
+
+    function hasNumber(place, number) {
+      const found = (place.address && place.address.house_number || "").toLowerCase();
+      return found === number || found.split("/").pop() === number;
+    }
+
+    // the street in our own list, if just the one matches exactly
+    async function onlyStreet(text) {
+      try {
+        const { findStreets } = await import("../js/streets.js");
+        const exact = (await findStreets(text, { lat: START[0], lng: START[1] }, 5))
+          .filter(function (item) { return item.exact; });
+        return exact.length === 1 ? exact[0] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // nothing was found, so go to the middle of the street if we know it.
+    // Otherwise the pin stays where it is
+    async function useStreet(text, lookup) {
+      const street = await onlyStreet(text);
+      if (lookup !== latestLookup) return;
+      if (street) placePin(street);
+      else checkOldPin();
     }
 
     function warnStreetOnly() {
@@ -732,7 +779,7 @@
       setAddress(item.label);
       closeSuggestions();
       if (item.number && map) {
-        pendingLookup = spotFromAddress(item.label, item);
+        pendingLookup = spotFromHouse(item, latestLookup);
       } else {
         placePin({ lat: item.lat, lng: item.lng });
       }
