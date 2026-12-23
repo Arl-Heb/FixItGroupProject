@@ -4,7 +4,7 @@
   Mission X: the live map is Leaflet with OpenStreetMap tiles, and the
   "Use my current location" button uses the browser's Geolocation API.
   OpenStreetMap's Nominatim service turns a pin into an address, and an
-  address into a pin.
+  address into a pin. Street suggestions come from assets/streets.json.
 -->
 
 <!DOCTYPE html>
@@ -147,6 +147,15 @@
         <button type="button" class="btn-confirm" id="confirmBtn" disabled>Confirm this spot</button>
       </div>
 
+      <!-- below only shows if the same spot has reports already. Me too saves them
+           filling in the rest of the form -->
+      <section class="nearby" id="nearby" aria-labelledby="nearbyTitle" hidden>
+        <h2 class="nearby__title" id="nearbyTitle">Already reported near this spot</h2>
+        <p>If one of these is your problem, press Me too and you are done. Otherwise carry on.</p>
+        <ul class="nearby__list" id="nearbyList"></ul>
+        <p class="visually-hidden" id="nearbyStatus" role="status"></p>
+      </section>
+
       <!-- below is an optional extra clue for whoever comes out to fix it -->
       <div class="field">
         <label class="field__label" for="landmarkInput">Nearby landmark (optional)</label>
@@ -237,7 +246,10 @@
 
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        // the street list for the suggestions is from Land Information New Zealand,
+        // free to use as long as they get the credit
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, streets from ' +
+                     '<a href="https://data.linz.govt.nz/layer/105689-nz-addresses/">LINZ</a> (CC BY 4.0)'
       }).addTo(map);
 
       // tapping the map moves the pin there
@@ -325,6 +337,51 @@
       if (options && options.lookUp) {
         pendingLookup = addressFromSpot(lat, lng);
       }
+
+      checkNearby(lat, lng);
+    }
+
+    /* ---- reports other people have sent from here ----
+       Waits until the pin has settled, then looks for anything still open within
+       60 metres. The database code is only loaded at that point. */
+    const nearby = document.getElementById("nearby");
+    const nearbyList = document.getElementById("nearbyList");
+    const NEARBY = 60;
+    let nearbyTimer = null;
+    let nearbyOff = false;
+
+    function checkNearby(lat, lng) {
+      clearTimeout(nearbyTimer);
+      if (nearbyOff) return;
+      nearbyTimer = setTimeout(async function () {
+        try {
+          const { getReportsNear, voteButton } = await import("../js/public-reports.js");
+          const found = await getReportsNear({ lat: lat, lng: lng }, NEARBY);
+          if (fixit.get("lat") !== lat || fixit.get("lng") !== lng) return;   // the pin has moved since
+          showNearby(found.slice(0, 3), voteButton);
+        } catch (e) {
+          // this is only a shortcut, so the page carries on without it
+          if (e.code === "permission-denied") nearbyOff = true;
+          nearby.hidden = true;
+        }
+      }, 800);
+    }
+
+    function showNearby(found, voteButton) {
+      nearbyList.innerHTML = "";
+      found.forEach(function (report) {
+        const item = document.createElement("li");
+        item.className = "nearby__item";
+        const text = document.createElement("p");
+        const metres = Math.max(5, Math.round(report.metres / 5) * 5);
+        // security feature
+        text.textContent = report.issueType + ", about " + metres + " m away. " + report.status + ".";
+        item.append(text, voteButton(report));
+        nearbyList.appendChild(item);
+      });
+      nearby.hidden = !found.length;
+      document.getElementById("nearbyStatus").textContent = found.length
+        ? found.length + (found.length === 1 ? " problem has" : " problems have") + " already been reported near this spot" : "";
     }
 
     // pin -> address. If the lookup fails the pin still counts, we just show the coordinates
@@ -343,8 +400,9 @@
       }
     }
 
-    // address -> pin, used when someone types an address and moves on
-    async function spotFromAddress(text) {
+    // address -> pin, used when someone types an address and moves on. If they picked
+    // one of our suggestions, street is where the middle of that street is
+    async function spotFromAddress(text, street) {
       if (!map || !text) return;
       const lookup = ++latestLookup;
       picked = text;   // so pressing Enter and then leaving the box only asks once
@@ -359,7 +417,7 @@
         let results = await response.json();
 
         // nothing in Auckland? try the rest of New Zealand, and the warning will show
-        if (!results.length) {
+        if (!results.length && !street) {
           response = await fetch(base, limit);
           if (!response.ok) throw new Error("lookup failed");
           results = await response.json();
@@ -368,13 +426,40 @@
         if (lookup !== latestLookup) return;
         if (results.length) {
           placePin({ lat: Number(results[0].lat), lng: Number(results[0].lon) });
+          // a house number it does not know comes back as the street on its own
+          if (/^\d/.test(text) && results[0].category === "highway") warnStreetOnly();
         } else {
-          checkOldPin();
+          await useStreet(text, street, lookup);
         }
       } catch (e) {
         // not finding it is fine, the typed address still goes with the report
-        if (lookup === latestLookup) checkOldPin();
+        if (lookup === latestLookup) await useStreet(text, street, lookup);
       }
+    }
+
+    // the exact address was not found, so go to the middle of the street if our own
+    // list has just the one that matches. Otherwise the pin stays where it is
+    async function useStreet(text, street, lookup) {
+      if (!street) {
+        try {
+          const { findStreets } = await import("../js/streets.js");
+          const exact = (await findStreets(text, { lat: START[0], lng: START[1] }, 5))
+            .filter(function (item) { return item.exact; });
+          if (exact.length === 1) street = exact[0];
+        } catch (e) {}
+      }
+      if (lookup !== latestLookup) return;
+      if (!street) {
+        checkOldPin();
+        return;
+      }
+      placePin(street);
+      if (/^\d/.test(text)) warnStreetOnly();
+    }
+
+    function warnStreetOnly() {
+      showNote("warning", "We found the street, but not the number",
+        "Drag the pin along to the right spot, or tap it on the map.");
     }
 
     // the address changed but the pin could not follow it. If they had already set a
@@ -498,8 +583,10 @@
 
     // once they finish typing (leave the box or press Enter) move the pin to match
     /* ---- address suggestions while typing ----
-       Uses Photon, a free OpenStreetMap search made for suggest-as-you-type.
-       Nominatim (used for the pin) does not allow a request on every key press. */
+       Streets come from our own list (js/streets.js), so they show straight away.
+       Parks, shops and landmarks are not in it, so those come from Photon, a free
+       OpenStreetMap search made for suggest-as-you-type. Nominatim (used for the
+       pin) does not allow a request on every key press. */
     const SUGGEST = "https://photon.komoot.io/api/";
     const addressList = document.getElementById("addressList");
     const suggestStatus = document.getElementById("suggestStatus");
@@ -510,7 +597,7 @@
     let picked = "";            // the address the pin already follows, so it is not looked up twice
 
     // js interaction
-    // waits until they pause typing, then asks for up to 5 Auckland addresses
+    // waits until they pause typing, then finds up to 5 Auckland addresses
     addressInput.addEventListener("input", function () {
       clearTimeout(suggestTimer);
       const text = addressInput.value.trim();
@@ -518,40 +605,59 @@
         closeSuggestions();
         return;
       }
-      suggestTimer = setTimeout(function () { getSuggestions(text); }, 300);
+      suggestTimer = setTimeout(function () { getSuggestions(text); }, 200);
     });
 
     async function getSuggestions(text) {
       // a newer search replaces an older one that has not come back yet
       if (suggestRequest) suggestRequest.abort();
-      suggestRequest = new AbortController();
+      const request = new AbortController();
+      suggestRequest = request;
+
+      let streets = [];
+      try {
+        const { findStreets } = await import("../js/streets.js");
+        streets = await findStreets(text, { lat: START[0], lng: START[1] }, 5);
+      } catch (e) {}   // the list did not load, so Photon has to do
+      if (request.signal.aborted) return;
+
+      suggestions = streets;
+      showSuggestions();
+      // plenty of streets already, so there is no need to ask Photon as well
+      if (streets.length > 2) return;
 
       const box = [AUCKLAND.west, AUCKLAND.south, AUCKLAND.east, AUCKLAND.north].join(",");
       // security feature
       const url = SUGGEST + "?limit=5&lang=en&bbox=" + box +
                   "&lat=" + START[0] + "&lon=" + START[1] + "&q=" + encodeURIComponent(text);
       try {
-        const response = await fetch(url, { signal: suggestRequest.signal });
+        // Photon can be slow, so stop waiting after a few seconds
+        const giveUp = setTimeout(function () { request.abort(); }, 4000);
+        const response = await fetch(url, { signal: request.signal });
+        clearTimeout(giveUp);
         if (!response.ok) throw new Error("suggest failed");
         const data = await response.json();
 
         // turn each result into a short label and its spot, and drop repeats
         const seen = {};
-        suggestions = [];
+        const places = [];
+        streets.forEach(function (street) { seen[street.label] = true; });
         data.features.forEach(function (feature) {
           const label = suggestLabel(feature.properties);
           if (!label || seen[label]) return;
           seen[label] = true;
-          suggestions.push({
+          places.push({
             label: label,
             lat: feature.geometry.coordinates[1],
             lng: feature.geometry.coordinates[0]
           });
         });
+        // leave the list alone if they are already moving through it
+        if (!places.length || active > -1 || request.signal.aborted) return;
+        suggestions = streets.concat(places).slice(0, 5);
         showSuggestions();
       } catch (e) {
         // no suggestions is fine, pressing Enter still searches like before
-        if (e.name !== "AbortError") closeSuggestions();
       }
     }
 
@@ -567,7 +673,7 @@
       active = -1;
       addressInput.removeAttribute("aria-activedescendant");
       if (!suggestions.length) {
-        closeSuggestions();
+        hideList();
         return;
       }
       addressList.innerHTML = "";
@@ -596,6 +702,10 @@
       // stop anything still on its way, or the list pops back open after they move on
       clearTimeout(suggestTimer);
       if (suggestRequest) suggestRequest.abort();
+      hideList();
+    }
+
+    function hideList() {
       addressList.hidden = true;
       addressInput.setAttribute("aria-expanded", "false");
       addressInput.removeAttribute("aria-activedescendant");
@@ -614,13 +724,18 @@
       options[i].scrollIntoView({ block: "nearest" });
     }
 
-    // choosing one fills in the address and moves the pin straight there
+    // choosing one fills in the address and moves the pin straight there. Our list
+    // only has streets, so a house number gets looked up once to find the exact spot
     function pickSuggestion(i) {
       const item = suggestions[i];
       latestLookup++;
       setAddress(item.label);
-      placePin({ lat: item.lat, lng: item.lng });
       closeSuggestions();
+      if (item.number && map) {
+        pendingLookup = spotFromAddress(item.label, item);
+      } else {
+        placePin({ lat: item.lat, lng: item.lng });
+      }
     }
 
     // js interaction
