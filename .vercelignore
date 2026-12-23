@@ -1,0 +1,6 @@
+# only needed on GitHub, not on the live site
+readme
+scripts
+tests
+firebase.json
+firestore.rules
