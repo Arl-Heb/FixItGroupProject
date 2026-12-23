@@ -1,0 +1,16 @@
+{
+  "name": "fixit-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --config ../firebase.json --project demo-fixit --only auth,firestore \"playwright test\""
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "^1.63.0",
+    "firebase": "12.19.0",
+    "firebase-tools": "^15.40.0",
+    "leaflet": "1.9.4"
+  }
+}

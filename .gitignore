@@ -6,3 +6,8 @@ desktop.ini
 # Screenshots and downloads - never belong in the repo
 *-screenshot.png
 *.screenshot.png
+
+# Tests
+node_modules/
+test-results/
+*-debug.log

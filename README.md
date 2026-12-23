@@ -93,7 +93,7 @@ You don't need an account to report something. If you make one later, or log in 
 
 Each page has its own folder, named after whoever made it. `css/base.css` holds the shared colours, buttons and forms, and `js/shared.js` builds the header and menu.
 
-**Not finished yet:** the photo is checked but isn't saved with the report, "Continue with Google" isn't connected, and you can't add more information once a report is sent.
+**Not finished yet:** the photo is checked but isn't saved with the report (the page says so), "Continue with Google" isn't connected, and you can't add more information once a report is sent.
 
 ## Run it yourself
 
@@ -106,6 +106,19 @@ npx serve
 ```
 
 It uses the same Firebase project as the live site, so please don't fill it with test reports.
+
+## Test it
+
+The tests go through every page and step on a phone and a desktop size, using a practice copy of Firebase on your own computer, so the live one is never touched. You need [Node](https://nodejs.org) 22 and Java 21 or newer.
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+They run on every pull request too. `vercel.json` holds the security headers for the live site, and a new outside service has to be added to the list in there before the browser will load it. `firestore.rules` is a copy of the database rules to paste into the Firebase console. Changing the file doesn't change the live rules.
 
 ## About the arcade game
 
