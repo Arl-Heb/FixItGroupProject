@@ -130,10 +130,75 @@ test("creating an account checks the fields", async ({ page }) => {
   await expect(page.locator("#confirmPasswordErrorText")).toHaveText("Your passwords do not match.");
 });
 
-test("Continue with Google explains itself instead of leaving the site", async ({ page }) => {
-  await page.goto(PAGES.welcome);
-  await page.getByRole("link", { name: "Continue with Google" }).click();
-  await expect(page.locator("#signInNote")).toContainText("Google sign-in unavailable");
+test.describe("Continue with Google", () => {
+  const google = (page, answer) => page.addInitScript(value => { window.google = value; }, answer);
+
+  test("signs in from the log in page", async ({ page }) => {
+    const email = newEmail();
+    await google(page, { email });
+    await page.goto(PAGES.login);
+    await button(page, "Continue with Google").click();
+    await page.waitForURL(/my-reports/);
+    expect(await signedInAs(page)).toBe(email);
+  });
+
+  test("signs in from Welcome", async ({ page }) => {
+    const email = newEmail();
+    await google(page, { email });
+    await page.goto(PAGES.welcome);
+    await page.getByRole("link", { name: "Continue with Google" }).click();
+    await page.waitForURL(/my-reports/);
+    expect(await signedInAs(page)).toBe(email);
+  });
+
+  test("keeps a guest's reports, first time and every time after", async ({ page }) => {
+    await google(page, { email: newEmail() });
+    const first = await sendReport(page);
+    await page.goto(PAGES.login);
+    await button(page, "Continue with Google").click();
+    await page.waitForURL(/my-reports/);
+    await expect(page.locator(".report-card")).toContainText(first);
+
+    // a guest again, with a Google account that already has a report in it
+    await logOut(page);
+    await page.waitForURL(/Arleia%20Page%201/);
+    const second = await sendReport(page);
+    await page.goto(PAGES.login);
+    await button(page, "Continue with Google").click();
+    await page.waitForURL(/my-reports/);
+    await expect(page.locator(".report-card")).toHaveCount(2);
+    await expect(page.locator("#reportsList")).toContainText(first);
+    await expect(page.locator("#reportsList")).toContainText(second);
+  });
+
+  for (const [code, words] of [
+    ["auth/operation-not-allowed", "Google sign-in unavailable"],
+    ["auth/unauthorized-domain", "Google sign-in unavailable"],
+    ["auth/popup-closed-by-user", "Google sign-in was closed"],
+    ["auth/popup-blocked", "Your browser blocked the Google window"]
+  ]) {
+    test(`explains ${code} and lets you try something else`, async ({ page }) => {
+      await google(page, { error: code });
+      await page.goto(PAGES.login);
+      await button(page, "Continue with Google").click();
+      await expect(page.locator("#signInNote")).toContainText(words);
+      await expect(button(page, "Log in")).toBeEnabled();
+
+      await page.goto(PAGES.welcome);
+      await page.getByRole("link", { name: "Continue with Google" }).click();
+      await expect(page.locator("#googleNote")).toContainText(words);
+    });
+  }
+
+  test("can only send people on to the staff page", async ({ page }) => {
+    await google(page, { email: newEmail() });
+    await page.goto(`${PAGES.login}?next=https://example.com`);
+    await button(page, "Continue with Google").click();
+    await page.waitForURL(/my-reports/);
+    await page.goto(`${PAGES.login}?next=council`);
+    await button(page, "Continue with Google").click();
+    await page.waitForURL(/council/);
+  });
 });
 
 test("Back from Welcome is not bounced forward by the loading screen", async ({ page }) => {

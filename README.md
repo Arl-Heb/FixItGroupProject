@@ -36,7 +36,7 @@ Choose the closest match: graffiti, potholes, broken streetlights, rubbish or so
 
 <picture><img src="./readme/pin.svg" width="560" alt="A map pin is dropped in the sea and told it is outside Auckland, then lands right on a pothole. Spot on!"></picture>
 
-Use your current location, search for an address, or move the pin on a live map by dragging, tapping or using the arrow keys. If the pin ends up outside Auckland, FixIt tells you. You can say no to sharing your location and type the address instead.
+Use your current location, search for an address, or move the pin on a live map by dragging, tapping or using the arrow keys. If the same spot has been reported already, you can press Me too instead of filling in the rest. If the pin ends up outside Auckland, FixIt tells you. You can say no to sharing your location and type the address instead.
 
 </details>
 
@@ -46,7 +46,7 @@ Use your current location, search for an address, or move the pin on a live map 
 
 <picture><img src="./readme/tell.svg" width="560" alt="The fixer photographs a pothole with a duck in it, then types: big hole, has a duck."></picture>
 
-Describe it in up to 500 characters and choose a photo, a JPG or PNG up to 10 MB. Leave your contact details if you want updates, or leave them blank to stay anonymous. Then check everything on one page, with an edit link beside each answer.
+Describe it in up to 500 characters and add a photo, a JPG or PNG up to 10 MB. It's made smaller on your phone first, which also removes the hidden details of where and when it was taken. Leave your contact details if you want updates, or leave them blank to stay anonymous. Then check everything on one page, with an edit link beside each answer.
 
 </details>
 
@@ -56,7 +56,7 @@ Describe it in up to 500 characters and choose a photo, a JPG or PNG up to 10 MB
 
 <picture><img src="./readme/follow.svg" width="560" alt="A progress bar goes from checked, to crew on it, to fixed, while a crew fills the pothole and the duck walks off."></picture>
 
-Every report gets a reference number to copy, and a plain list of what happens next. My reports shows everything you've sent, newest first, and each one opens to show its progress and any replies.
+Every report gets a reference number to copy, and a plain list of what happens next. My reports shows everything you've sent, newest first, and each one opens to show whether it's received, in progress or fixed, plus any replies. If something changes, you get a message on the site, and a notification too if you've turned them on and have FixIt open.
 
 </details>
 
@@ -83,17 +83,32 @@ You don't need an account to report something. If you make one later, or log in 
 </details>
 <!-- end of stages -->
 
+## Also on the map
+
+- **Map of reports:** everything people have reported, coloured by progress. It shows the kind of problem and the spot, never the words, photo or contact details.
+- **Me too:** one press each, so the Council can see how many people a problem affects.
+- **Council staff page:** search and sort every report, give it to a team, reply, and mark it fixed or closed. Only people on the staff list can open it.
+
 ## How it's built
 
 - Plain HTML, CSS and JavaScript, with no framework and nothing to install.
-- [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org) for the map, Nominatim to turn a pin into an address, and Photon for suggestions as you type.
-- Firebase for accounts and saved reports. Each person's reports are kept under their own user ID.
+- [Leaflet](https://leafletjs.com) and [OpenStreetMap](https://www.openstreetmap.org) for the maps, and Nominatim to turn a pin into an address.
+- Address suggestions come from `assets/streets.json`, a list of every street in Auckland, so they show straight away. Photon fills in parks, shops and landmarks.
+- Firebase for accounts, reports and photos. Each person's reports are kept under their own user ID, and the map uses a separate copy with nothing private in it.
 - Your answers are saved between steps, so you can go back and change one.
 - Made with keyboards and screen readers in mind: real radio buttons and labelled fields, arrow keys to move the pin, and messages that say what went wrong.
 
 Each page has its own folder, named after whoever made it. `css/base.css` holds the shared colours, buttons and forms, and `js/shared.js` builds the header and menu.
 
-**Not finished yet:** the photo is checked but isn't saved with the report (the page says so), "Continue with Google" isn't connected, and you can't add more information once a report is sent.
+**Not finished yet:** you can't add more information once a report is sent, and updates only arrive while FixIt is open, because emails and notifications to a closed browser need a paid Firebase plan.
+
+### Switching everything on
+
+These are settings in the Firebase console, so they aren't part of the code. Until they're done, the pages say what isn't available and everything else keeps working.
+
+1. **Photos, the map and the staff page:** Firestore Database > Rules. Paste in `firestore.rules` and press Publish.
+2. **Continue with Google:** Authentication > Sign-in method. Add Google and switch it on. Then in Authentication > Settings > Authorised domains, add `fix-it-group-project.vercel.app`.
+3. **Council staff:** the person logs in and opens the Council staff page, which shows their user ID. In Firestore Database, add a document with that ID to a collection called `staff`. It needs at least one field, such as `name`.
 
 ## Run it yourself
 
@@ -119,6 +134,10 @@ npm test
 ```
 
 They run on every pull request too. `vercel.json` holds the security headers for the live site, and a new outside service has to be added to the list in there before the browser will load it. `firestore.rules` is a copy of the database rules to paste into the Firebase console. Changing the file doesn't change the live rules.
+
+## Where the street list comes from
+
+`assets/streets.json` is made from [LINZ NZ Addresses](https://data.linz.govt.nz/layer/105689-nz-addresses/) (Land Information New Zealand, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), by way of [Overture Maps](https://overturemaps.org). `scripts/streets.py` makes a fresh one.
 
 ## About the arcade game
 

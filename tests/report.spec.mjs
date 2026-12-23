@@ -1,5 +1,8 @@
 // the report steps, from picking an issue to the reference number
-import { PAGES, QUEEN_ST, WELLINGTON, button, draft, expect, fillReport, sendReport, test } from "./fixit.mjs";
+import {
+  PAGES, QUEEN_ST, WELLINGTON, beforeNewRules, button, createAccount, draft, expect, fillReport, logIn, newEmail,
+  openMenu, picture, sendReport, test
+} from "./fixit.mjs";
 
 test("a guest can send a report and find it again", async ({ page }) => {
   const reference = await sendReport(page, { contact: { name: "Jane", email: "jane@example.com" } });
@@ -78,15 +81,108 @@ test("the description is still there after going back", async ({ page }) => {
   await expect(page.locator("#detailsCount")).toHaveText("13 / 500 characters");
 });
 
-test("the photo check refuses the wrong kind of file and says photos are not sent", async ({ page }) => {
+test.describe("photos", () => {
+  test("the wrong kind of file is refused", async ({ page }) => {
+    await page.goto(PAGES.details);
+    const status = page.locator("#photoStatus");
+    const choose = (name, mimeType, buffer) => page.locator("#reportPhoto").setInputFiles({ name, mimeType, buffer });
+    await choose("notes.pdf", "application/pdf", Buffer.from("x"));
+    await expect(status).toHaveText("Please choose a JPG or PNG image.");
+    await choose("big.png", "image/png", Buffer.alloc(10 * 1024 * 1024 + 1));
+    await expect(status).toHaveText("The photo must be 10 MB or smaller.");
+    await choose("fake.png", "image/png", Buffer.from("x"));
+    await expect(status).toContainText("could not be opened");
+    await expect(page.locator("#photoPreview")).toBeHidden();
+  });
+
+  test("a photo is made smaller, sent, and shown with the report", async ({ page }) => {
+    await page.goto(PAGES.welcome);
+    await sendReport(page, { photo: await picture(page) });
+    expect(await page.evaluate(() => fixit.photo())).toBe("");
+    await expect(page.locator("#photoMissed")).toBeHidden();
+
+    await page.getByRole("link", { name: "My reports" }).click();
+    await page.getByRole("link", { name: /^View / }).click();
+    const photo = page.locator("#reportPhoto");
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate(async image => { await image.decode(); return [image.naturalWidth, image.naturalHeight]; })).toEqual([1600, 1200]);
+  });
+
+  test("a photo can be removed, and is still there after going back", async ({ page }) => {
+    await page.goto(PAGES.welcome);
+    const photo = await picture(page, 300, 200);
+    await fillReport(page, { photo });
+    await expect(page.locator("#reviewPhoto")).toBeVisible();
+    await page.goto(PAGES.details);
+    await expect(page.locator("#photoImage")).toBeVisible();
+    await button(page, "Remove photo").click();
+    await expect(page.locator("#photoPreview")).toBeHidden();
+    await page.goto(PAGES.check);
+    await expect(page.locator("#reviewPhoto")).toBeHidden();
+  });
+
+  test("a very detailed photo still fits", async ({ page }) => {
+    await page.goto(PAGES.details);
+    const size = await page.evaluate(async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 2000;
+      canvas.height = 2000;
+      const pen = canvas.getContext("2d");
+      const noise = pen.createImageData(2000, 2000);
+      for (let i = 0; i < noise.data.length; i++) noise.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+      pen.putImageData(noise, 0, 0);
+      const file = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.9));
+      const { shrinkPhoto } = await import("/js/photos.js");
+      return (await shrinkPhoto(file)).length * 0.75;
+    });
+    expect(size).toBeGreaterThan(50 * 1024);
+    expect(size).toBeLessThanOrEqual(600 * 1024);
+  });
+
+  test("a photo that will not send does not lose the report, and says so", async ({ page }) => {
+    await page.goto(PAGES.welcome);
+    await fillReport(page, { photo: await picture(page, 300, 200) });
+    await page.route("http://127.0.0.1:8080/**", route => (route.request().postData() || "").includes("/photos/") ? route.abort() : route.fallback());
+    await page.getByText("I confirm these details are correct").click();
+    await button(page, "Send report").click();
+    await page.waitForURL(/report-sent/);
+    await expect(page.locator("#photoMissed")).toBeVisible();
+    await expect(page.locator("#sentReference")).toHaveText(/^FX-/);
+  });
+
+  test("a guest's photo comes along when they log in", async ({ page }) => {
+    const email = newEmail();
+    await createAccount(page, email);
+    await openMenu(page);
+    await button(page, "Log out").click();
+    await page.waitForURL(/Arleia%20Page%201/);
+    await sendReport(page, { photo: await picture(page, 300, 200) });
+    await logIn(page, email);
+    await page.waitForURL(/my-reports/);
+    await page.getByRole("link", { name: /^View / }).click();
+    await expect(page.locator("#reportPhoto")).toBeVisible();
+  });
+});
+
+test("everything still works before the new database rules are published", async ({ page }) => {
+  await beforeNewRules(page);
+  await page.goto(PAGES.welcome);
+  const photo = await picture(page, 300, 200);
   await page.goto(PAGES.details);
-  const status = page.locator("#photoStatus");
-  await page.locator("#reportPhoto").setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") });
-  await expect(status).toHaveText("Please choose a JPG or PNG image.");
-  await page.locator("#reportPhoto").setInputFiles({ name: "big.png", mimeType: "image/png", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
-  await expect(status).toHaveText("The photo must be 10 MB or smaller.");
-  await page.locator("#reportPhoto").setInputFiles({ name: "hole.png", mimeType: "image/png", buffer: Buffer.from("x") });
-  await expect(status).toContainText("not sent with reports yet");
+  await page.locator("#reportPhoto").setInputFiles({ name: "hole.png", mimeType: "image/png", buffer: photo });
+  await expect(page.locator("#photoStatus")).toContainText("not sent with reports yet");
+
+  await sendReport(page);
+  await page.getByRole("link", { name: "My reports" }).click();
+  await page.getByRole("link", { name: /^View / }).click();
+  await expect(page.locator("#reportTracker li")).toHaveCount(3);
+  await createAccount(page, newEmail());
+  await expect(page.locator(".report-card")).toHaveCount(1);
+
+  await page.goto(PAGES.map);
+  await expect(page.locator("#mapMessage")).toContainText("not switched on yet");
+  await page.goto(PAGES.council);
+  await expect(page.locator("#staffMessageText")).toContainText("not on the staff list");
 });
 
 test("asking for updates needs an email or phone number", async ({ page }) => {
@@ -177,24 +273,76 @@ test.describe("location", () => {
     await page.waitForURL(/report-details/);
   });
 
-  test("suggestions can be picked with the keyboard and stay closed afterwards", async ({ page, map }) => {
-    map.suggest = async () => [["Queen Street", -36.8484, 174.7633], ["Queens Wharf", -36.8425, 174.7689]];
+  test("street suggestions come from our own list and can be picked with the keyboard", async ({ page, map }) => {
     await page.goto(PAGES.location);
-    await page.locator("#addressInput").pressSequentially("queen");
-    await expect(page.getByRole("option")).toHaveCount(2);
-    await page.keyboard.press("ArrowDown");
+    await page.locator("#addressInput").pressSequentially("queen st");
+    await expect(page.getByRole("option").first()).toHaveText("Queen Street, Auckland Central");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    await expect(page.locator("#addressInput")).toHaveValue("Queens Wharf");
-    expect((await draft(page)).lat).toBe(-36.8425);
+    await expect(page.locator("#addressInput")).toHaveValue("Queen Street, Auckland Central");
+    expect((await draft(page)).lat).toBeCloseTo(-36.854, 2);
+    expect(map.asked).toEqual([]);
+  });
+
+  test("short forms, macrons and unit numbers are understood", async ({ page }) => {
+    await page.goto(PAGES.location);
+    for (const [typed, expected] of [
+      ["mt eden rd", /^Mount Eden Road, /],
+      ["Ōtāhuhu queen", "Queen Street, Ōtāhuhu"],
+      ["otahuhu queen", "Queen Street, Ōtāhuhu"],
+      ["3/14a saint heliers bay", "3/14a St Heliers Bay Road, Saint Heliers"]
+    ]) {
+      await page.locator("#addressInput").fill(typed);
+      await expect(page.getByRole("option").first(), typed).toHaveText(expected);
+    }
+  });
+
+  test("picking a house number finds the house", async ({ page, map }) => {
+    map.search = async () => [{ lat: "-36.843500", lon: "174.766500", category: "place" }];
+    await page.goto(PAGES.location);
+    await page.locator("#addressInput").fill("12 queen street");
+    await page.getByRole("option", { name: "12 Queen Street, Auckland Central" }).click();
+    await expect.poll(async () => (await draft(page)).lat).toBe(-36.8435);
+    expect(map.asked.length).toBe(1);
+    await expect(page.locator("#gpsNote")).toBeHidden();
+  });
+
+  test("a house number nobody knows goes to the street and says so", async ({ page, map }) => {
+    for (const answer of [[], null, [{ lat: "-36.85", lon: "174.764", category: "highway" }]]) {
+      map.search = async () => answer;
+      await page.goto(PAGES.location);
+      await page.locator("#addressInput").fill("");
+      await page.locator("#addressInput").fill("9999 queen street");
+      await page.getByRole("option", { name: "9999 Queen Street, Auckland Central" }).click();
+      await expect(page.locator("#gpsNoteTitle")).toHaveText("We found the street, but not the number");
+      expect((await draft(page)).lat).toBeCloseTo(-36.852, 1);
+    }
+  });
+
+  test("landmarks still come from the map service, and the list stays closed after leaving", async ({ page, map }) => {
+    map.suggest = async () => [["Sky Tower", -36.8484, 174.7622], ["Sky Tower Cafe", -36.8485, 174.7623]];
+    await page.goto(PAGES.location);
+    await page.locator("#addressInput").fill("sky tower");
+    await expect(page.getByRole("option")).toHaveCount(2);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    expect((await draft(page)).lat).toBe(-36.8484);
 
     // leaving before the suggestions arrive must not open the list again
     map.suggest = async () => { await new Promise(done => setTimeout(done, 400)); return [["Late", -36.8, 174.7]]; };
-    await page.locator("#addressInput").fill("quee");
+    await page.locator("#addressInput").fill("sky tow");
     await page.waitForTimeout(350);
     await page.locator("#landmarkInput").focus();
     await page.waitForTimeout(700);
     await expect(page.locator("#addressList")).toBeHidden();
+  });
+
+  test("suggestions still work when the street list will not load", async ({ page, map }) => {
+    await page.route("**/assets/streets.json", route => route.abort());
+    map.suggest = async () => [["Queen Street", -36.8484, 174.7633]];
+    await page.goto(PAGES.location);
+    await page.locator("#addressInput").fill("queen");
+    await expect(page.getByRole("option")).toHaveText(["Queen Street"]);
   });
 
   test("the pin moves with the arrow keys and finds the address", async ({ page }) => {
