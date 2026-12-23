@@ -103,6 +103,30 @@
   background: var(--color-info-bg);
 }
 
+/* closed without being fixed */
+.status--closed {
+  color: var(--color-text-secondary);
+  background: var(--color-action-disabled);
+}
+
+/* words to go with the red badge, so it is not only a colour */
+.report-card__updated {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-error-text);
+}
+
+/* the offer to turn on notifications */
+.alerts-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-info-bg);
+  border-radius: var(--radius-md);
+}
+
 .report-card__details {
   color: var(--color-text-secondary);
 }

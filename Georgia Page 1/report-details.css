@@ -161,3 +161,52 @@
   border-color: var(--color-error-text);
   background: var(--color-error-bg);
 }
+
+
+/* the chosen photo */
+
+.photo-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+
+  padding: var(--space-12);
+
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.photo-preview__image {
+  width: 96px;
+  height: 96px;
+
+  object-fit: cover;
+
+  border-radius: var(--radius-sm);
+}
+
+.photo-preview__remove {
+  min-height: 48px;
+  padding: 0 var(--space-12);
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+
+  color: var(--color-text-link);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  cursor: pointer;
+}
+
+.photo-preview__remove:hover {
+  background: var(--color-bg-subtle);
+}
+
+.photo-preview__remove:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}

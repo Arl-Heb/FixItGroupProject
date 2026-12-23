@@ -38,6 +38,12 @@
   // what report-sent.html shows after sending. Kept separately from the answers
   const SENT_KEY = "fixit-last-report";
 
+  // the chosen photo. Also on its own, so typing does not save it again every time
+  const PHOTO_KEY = "fixit-photo";
+
+  // how far along each report was the last time it was looked at on this device
+  const SEEN_KEY = "fixit-seen";
+
   window.fixit = {
     save: function (field, value) {
       const report = readReport();
@@ -56,9 +62,60 @@
       try {
         sessionStorage.removeItem(REPORT_KEY);
         sessionStorage.removeItem(SENT_KEY);
+        sessionStorage.removeItem(PHOTO_KEY);
+        localStorage.removeItem(SEEN_KEY);
+        localStorage.removeItem("fixit-votes");   // js/public-reports.js
       } catch (e) {}
+    },
+
+    // the photo to send, as a data: link. "" means there isn't one
+    photo: function () {
+      try {
+        return sessionStorage.getItem(PHOTO_KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    },
+    // says whether it worked, because a photo can be too big for the space left
+    savePhoto: function (photo) {
+      try {
+        if (photo) sessionStorage.setItem(PHOTO_KEY, photo);
+        else sessionStorage.removeItem(PHOTO_KEY);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+
+    /* ---- spotting updates ----
+       Every change the Council makes adds a line to a report's history. So this
+       only has to remember how many lines there were, nothing about the report.
+           fixit.seen()              - { reportId: { seen: 1, told: 1 } }
+           fixit.markSeen(id, 2)     - they have looked at it
+           fixit.markTold(id, 2)     - they have had a message about it          */
+    seen: function () {
+      try {
+        return JSON.parse(localStorage.getItem(SEEN_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    },
+    markSeen: function (id, count) {
+      saveSeen(id, { seen: count, told: count });
+    },
+    markTold: function (id, count) {
+      const before = fixit.seen()[id] || { seen: count };
+      saveSeen(id, { seen: before.seen, told: count });
     }
   };
+
+  function saveSeen(id, entry) {
+    const all = fixit.seen();
+    all[id] = entry;
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
 
   // security feature
   /* ---- who is signed in ----
@@ -212,12 +269,13 @@
             '<li><a class="menu__link" href="../Arleia Page 1/index.html">Home</a></li>' +
             '<li><a class="menu__link" href="../Arleia Page 3/report-issue.html">Report a problem</a></li>' +
             '<li><a class="menu__link" href="../Bradley Page 2/my-reports.html">My reports</a></li>' +
+            '<li><a class="menu__link" href="../Arleia Page 6/reports-map.html">Map of reports</a></li>' +
           '</ul>' +
           '<p class="menu__heading">Account</p>' +
           accountHtml +
           '<p class="menu__heading">Help</p>' +
           helpHtml +
-          '<p class="menu__foot">Your location and details are only used for the report you send. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
+          '<p class="menu__foot">Your details are only used for the report you send. Its spot also shows on the map of reports. <a href="https://www.aucklandcouncil.govt.nz/en/plans-policies-bylaws-reports-projects/our-policies/customer-privacy-policy.html" target="_blank" rel="noopener">Privacy</a></p>' +
           socialHtml +
         '</nav>' +
       '</div>' +
@@ -435,4 +493,16 @@
       link.setAttribute("aria-current", "page");
     }
   });
+
+  // look for news about reports sent from this device. It needs the database code,
+  // so it is left off the report steps, and off everything if nothing has been sent.
+  // My reports and View report load their own reports, so they do this themselves
+  const newsPages = ["", "index.html", "report-sent.html", "reports-map.html"];
+  if (newsPages.includes(here) && Object.keys(fixit.seen()).length) {
+    window.addEventListener("load", function () {
+      import("../js/updates.js")
+        .then(function (updates) { updates.watchReports({ checkNow: true }); })
+        .catch(function () {});   // no signal, so there is no news either
+    });
+  }
 })();

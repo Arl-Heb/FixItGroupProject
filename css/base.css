@@ -462,7 +462,7 @@ p {
 
 /* the page you are on gets a blue bar down the side */
 .menu__link[aria-current="page"] {
-  color: var(--color-text-link);
+  color: var(--color-action-hover);   /* the darker blue, so it is easy to read on the pale background */
   background: var(--color-bg-subtle);
   box-shadow: inset 3px 0 0 var(--color-action-primary);
 }
@@ -481,6 +481,34 @@ p {
 .menu__link--button:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: -2px;
+}
+
+/* how many reports have news, beside My reports */
+.menu__count {
+  margin-left: auto;
+  padding: 2px var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-on-action);
+  background: var(--color-error-text);
+  border-radius: var(--radius-pill);
+}
+
+/* and a dot on the menu button, so they know to look */
+.site-header__icon-btn.has-news {
+  position: relative;
+}
+
+.site-header__icon-btn.has-news::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-error-text);
+  border: 2px solid var(--color-text-on-action);
+  border-radius: 50%;
 }
 
 /* "Signed in as ..." under the Account heading */
@@ -668,6 +696,56 @@ p {
   opacity: 0;
 }
 
+/* news about a report (js/updates.js). Like the toast, but it stays until it is
+   dismissed, because it has something to press */
+.news {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-24) + env(safe-area-inset-bottom));
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: max-content;
+  max-width: calc(100% - var(--space-32));
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-text-on-action);
+  background: var(--color-brand-navy);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(17, 38, 61, 0.25);
+  transform: translateX(-50%);
+  animation: toast-in 0.3s ease;
+}
+
+.news p {
+  margin: 0;
+}
+
+.news a {
+  padding: var(--space-8);
+  font-weight: 600;
+  color: inherit;
+}
+
+.news button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.news a:focus-visible,
+.news button:focus-visible {
+  outline: 2px solid var(--color-brand-sky);
+}
+
 @keyframes toast-in {
   from { opacity: 0; transform: translate(-50%, 12px); }
 }
@@ -678,7 +756,8 @@ p {
     transition: none;
   }
 
-  .toast {
+  .toast,
+  .news {
     animation: none;
   }
 
@@ -837,6 +916,40 @@ main:focus {
 .alert__message {
   font-size: 16px;
   line-height: 24px;
+}
+
+/* ---- Me too, for a problem someone else has already reported ---- */
+.me-too {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-link);
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-action-primary);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.me-too:hover {
+  background: var(--color-bg-subtle);
+}
+
+.me-too:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* filled in once it has been pressed */
+.me-too[aria-pressed="true"] {
+  color: var(--color-text-on-action);
+  background: var(--color-action-primary);
+}
+
+.me-too:disabled {
+  opacity: 0.7;
+  cursor: progress;
 }
 
 /* ---- text boxes (Georgia's TextField component) ---- */

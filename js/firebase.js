@@ -1,26 +1,33 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import {
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  GoogleAuthProvider,
   indexedDBLocalPersistence,
   initializeAuth,
   linkWithCredential,
+  linkWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
   setPersistence,
+  signInWithCredential,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signInAnonymously,
   signOut,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import {
+  Bytes,
   collection,
   doc,
   getDoc,
   getDocs,
   getFirestore,
+  limit,
   orderBy,
   query,
   serverTimestamp,
@@ -45,12 +52,12 @@ const firebaseConfig = {
 let services;
 
 // start the account and database services once, then reuse them on every page
-function getServices() {
+export function getServices() {
   if (!services) {
     const app = initializeApp(firebaseConfig);
     services = {
       // the same storage getAuth() uses, without the pop-up sign-in code it
-      // loads from Google on every phone. Google sign-in will need that added back
+      // loads from Google on every phone. signInWithGoogle adds it when it is needed
       auth: initializeAuth(app, {
         persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence]
       }),
@@ -73,13 +80,13 @@ function waitForInitialAuth(auth) {
 }
 
 // the current account or guest, or null if this browser has neither
-async function getExistingUser() {
+export async function getExistingUser() {
   const { auth } = getServices();
   return auth.currentUser || await waitForInitialAuth(auth);
 }
 
 // use the current account, or quietly make a guest account if there is not one yet
-async function getUser() {
+export async function getUser() {
   const { auth } = getServices();
   const existingUser = await getExistingUser();
 
@@ -140,6 +147,43 @@ export async function signInWithEmail(email, password, keepSignedIn) {
   return { user: userCredential.user, missedReports: missedReports };
 }
 
+// open Google's own window to sign in. Whoever calls this has to do it straight
+// from a click, or the browser blocks the window
+export async function signInWithGoogle(keepSignedIn) {
+  const { auth, db } = getServices();
+  const currentUser = await getExistingUser();
+  const google = new GoogleAuthProvider();
+  // always ask which account, in case the computer is shared
+  google.setCustomParameters({ prompt: "select_account" });
+
+  let userCredential;
+  let missedReports = [];
+  if (currentUser && currentUser.isAnonymous) {
+    try {
+      // the guest keeps the same user ID, so their reports stay with them
+      userCredential = await linkWithPopup(currentUser, google, browserPopupRedirectResolver);
+    } catch (error) {
+      // they have used this Google account here before, so go into that account and
+      // bring the guest reports along
+      const known = ["auth/credential-already-in-use", "auth/email-already-in-use"].includes(error.code)
+        ? GoogleAuthProvider.credentialFromError(error) : null;
+      if (!known) throw error;
+      const guestReports = await getGuestReports(db, currentUser);
+      userCredential = await signInWithCredential(auth, known);
+      missedReports = await copyGuestReports(db, userCredential.user.uid, guestReports);
+    }
+  } else {
+    userCredential = await signInWithPopup(auth, google, browserPopupRedirectResolver);
+  }
+
+  // after, not before, because waiting here first would get the window blocked
+  await setPersistence(auth, keepSignedIn ? browserLocalPersistence : browserSessionPersistence);
+
+  const user = userCredential.user;
+  const email = user.email || (user.providerData[0] && user.providerData[0].email) || "";
+  return { user: user, email: email, missedReports: missedReports };
+}
+
 // sign out of the account (used by Log out in the menu)
 export async function signOutUser() {
   const { auth } = getServices();
@@ -186,17 +230,32 @@ function reportPath(db, userId) {
   return collection(db, "users", userId, "reports");
 }
 
+// one photo for each report, kept on its own so lists of reports stay quick to load
+function photoPath(db, userId, reportId) {
+  return doc(db, "users", userId, "reports", reportId, "photos", "main");
+}
+
 // collect reports that belong to the temporary guest account before it is replaced
 async function getGuestReports(db, user) {
   if (!user || !user.isAnonymous) return [];
 
   const snapshot = await getDocs(reportPath(db, user.uid));
-  return snapshot.docs.map(function (reportDocument) {
+  return Promise.all(snapshot.docs.map(async function (reportDocument) {
+    // the photo is kept beside the report, so it has to be fetched too
+    let photo = null;
+    try {
+      const photoDocument = await getDoc(photoPath(db, user.uid, reportDocument.id));
+      if (photoDocument.exists()) photo = photoDocument.data();
+    } catch (error) {
+      if (error.code !== "permission-denied") console.error(error);
+    }
+
     return {
       id: reportDocument.id,
-      data: reportDocument.data()
+      data: reportDocument.data(),
+      photo: photo
     };
-  });
+  }));
 }
 
 // preserve each report ID while copying guest reports into the signed-in account
@@ -207,6 +266,7 @@ async function copyGuestReport(db, userId, report) {
   // Avoid trying to overwrite a report if it was already copied previously.
   if (!existingReport.exists()) {
     await setDoc(accountReport, report.data);
+    if (report.photo) await setDoc(photoPath(db, userId, report.id), report.photo);
   }
 }
 
@@ -273,6 +333,76 @@ export async function saveReport(draft) {
   };
 }
 
+// The photo and the map need the rules in firestore.rules. Until those are
+// published in the Firebase console the database refuses both, so the pages ask
+// here first instead of promising something that will not work
+export async function extrasAreOn() {
+  const { db } = getServices();
+  try {
+    await getDocs(query(collection(db, "publicReports"), limit(1)));
+    return true;
+  } catch (error) {
+    // no signal is not the same as switched off
+    return error.code !== "permission-denied";
+  }
+}
+
+// save the photo that goes with a report. It arrives as a data: link from
+// js/photos.js, already made smaller
+export async function savePhoto(reportId, photo) {
+  const { db } = getServices();
+  const user = await getUser();
+  await setDoc(photoPath(db, user.uid, reportId), {
+    image: Bytes.fromBase64String(photo.split(",")[1])
+  });
+}
+
+// turn a saved photo back into something an <img> can show
+export function photoLink(photoDocument) {
+  return photoDocument.exists()
+    ? "data:image/jpeg;base64," + photoDocument.data().image.toBase64()
+    : "";
+}
+
+// the photo sent with one of the current user's own reports, or "" if there isn't one
+export async function getMyPhoto(reportId) {
+  const { db } = getServices();
+  const user = await getExistingUser();
+  if (!user) return "";
+  try {
+    return photoLink(await getDoc(photoPath(db, user.uid, reportId)));
+  } catch (error) {
+    if (error.code === "permission-denied") return "";   // photos are not switched on
+    throw error;
+  }
+}
+
+// security feature
+// the only kinds of problem that show on the map. Anything someone typed in
+// themselves goes on as "Other community issue"
+const PUBLIC_ISSUES = [
+  "Graffiti", "Pothole or road damage", "Broken streetlight", "Rubbish or illegal dumping",
+  "Overflowing bin", "Damaged playground", "Blocked drain", "Fallen tree", "Abandoned trolley"
+];
+
+// what everyone can see about a report. Nothing about the person who sent it
+export function publicReport(report) {
+  return {
+    issueType: PUBLIC_ISSUES.includes(report.issueType) ? report.issueType : "Other community issue",
+    latitude: report.latitude,
+    longitude: report.longitude,
+    status: report.status,
+    votes: 0
+  };
+}
+
+// put a report on the map of all reports. One without a pin has nowhere to go
+async function publishReport(report) {
+  if (report.latitude === null || report.longitude === null) return;
+  const { db } = getServices();
+  await setDoc(doc(db, "publicReports", report.id), { ...publicReport(report), createdAt: serverTimestamp() });
+}
+
 // load all reports for the current user, with the newest report first
 export async function getMyReports() {
   const { db } = getServices();
@@ -322,6 +452,12 @@ function setupReviewPage() {
   document.getElementById("reviewDetails").textContent = draft.description || "Not provided";
   document.getElementById("reviewContact").textContent = contact.length ? contact.join(" · ") : "Anonymous report";
 
+  const photo = draftStore.photo();
+  if (photo) {
+    document.getElementById("reviewPhoto").src = photo;
+    document.getElementById("reviewPhoto").hidden = false;
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
@@ -346,6 +482,22 @@ function setupReviewPage() {
         wantsUpdates: currentDraft.updates
       });
 
+      // the report is in by now. The photo gets a second try, and if it still will
+      // not go the next page says so
+      const photo = draftStore.photo();
+      const published = publishReport(report).catch(console.error);
+      let photoMissed = false;
+      if (photo) {
+        await savePhoto(report.id, photo)
+          .catch(function () { return savePhoto(report.id, photo); })
+          .catch(function (error) {
+            console.error(error);
+            photoMissed = true;
+          });
+      }
+      await published;
+      draftStore.markSeen(report.id, report.statusHistory.length);
+
       // the report is saved by now, so blocked storage must not look like a failed send
       try {
         // security feature
@@ -355,10 +507,12 @@ function setupReviewPage() {
           referenceNumber: report.referenceNumber,
           issueType: report.issueType,
           address: report.address,
-          createdAt: report.createdAt
+          createdAt: report.createdAt,
+          photoMissed: photoMissed
         }));
         sessionStorage.removeItem("fixit-report");
       } catch (storageError) {}
+      draftStore.savePhoto("");
 
       // replace, so Back does not return to an emptied review page
       window.location.replace("../Bradley Page 1/report-sent.html?id=" + encodeURIComponent(report.id));

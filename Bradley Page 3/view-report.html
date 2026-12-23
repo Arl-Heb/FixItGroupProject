@@ -59,11 +59,16 @@
         <section class="additional-info" aria-labelledby="additional-heading">
           <h2 id="additional-heading">Additional information</h2>
           <p id="reportDescription"></p>
+          <!-- the photo they sent, if there was one -->
+          <img class="report-photo" id="reportPhoto" alt="Photo sent with this report" hidden>
         </section>
 
         <!-- progress history and the latest reply from the Council -->
         <section class="progress-card" aria-labelledby="progress-heading">
           <h2 id="progress-heading">Progress &amp; Council replies</h2>
+
+          <!-- received, in progress, fixed. Filled in from the report -->
+          <ol class="tracker" id="reportTracker" aria-label="Where this report is up to"></ol>
 
           <article class="council-update">
             <h3 class="council-update__heading">
@@ -101,7 +106,8 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
   <script type="module">
-    import { getMyReport } from "../js/firebase.js";
+    import { getMyPhoto, getMyReport } from "../js/firebase.js";
+    import { markSeen, watchReports } from "../js/updates.js";
 
     const content = document.getElementById("reportContent");
     const message = document.getElementById("viewReportMessage");
@@ -142,7 +148,46 @@
       const normalised = (status || "").toLowerCase();
       if (normalised === "fixed") return "report-status--fixed";
       if (normalised === "in progress") return "report-status--progress";
+      if (normalised === "closed") return "report-status--closed";
       return "report-status--received";
+    }
+
+    // the three steps every report goes through, with the day it reached each one
+    function renderTracker(report) {
+      const tracker = document.getElementById("reportTracker");
+      const history = Array.isArray(report.statusHistory) ? report.statusHistory : [];
+      const status = (report.status || "Received").toLowerCase();
+      const closed = status === "closed";
+      const steps = ["Received", "In progress", closed ? "Closed" : "Fixed"];
+      const upTo = closed ? 2 : Math.max(0, steps.findIndex(function (step) { return step.toLowerCase() === status; }));
+
+      // the last time it moved to this step, or nothing if it never did
+      function reached(step) {
+        const entry = history.filter(function (item) {
+          return item.status === step || (step === "Received" && item.status === "Received by Council");
+        }).pop();
+        return entry ? entry.at : step === "Received" ? report.createdAt : null;
+      }
+
+      tracker.replaceChildren();
+      steps.forEach(function (step, i) {
+        const when = reached(step);
+        const done = i <= upTo && (i === 0 || i === upTo || Boolean(when));
+        const item = document.createElement("li");
+        item.className = "tracker__step" + (done ? " is-done" : "");
+        if (i === upTo) item.setAttribute("aria-current", "step");
+
+        const name = document.createElement("span");
+        name.className = "tracker__name";
+        name.textContent = step;
+        const note = document.createElement("span");
+        note.className = "tracker__note";
+        note.textContent = done ? (when ? formatDate(when, false) : "") : i <= upTo ? "Not needed" : "Not yet";
+        // who has it, once the Council has picked a team
+        if (step === "In progress" && done && report.assignedTo) note.textContent += " with " + report.assignedTo;
+        item.append(name, note);
+        tracker.append(item);
+      });
     }
 
     function renderHistory(report) {
@@ -184,27 +229,52 @@
           return;
         }
 
-        document.getElementById("reportIssue").textContent = report.issueType || "Council report";
-        const status = document.getElementById("reportStatus");
-        status.textContent = report.status || "Received";
-        status.className = "report-status " + statusClass(report.status);
-        document.getElementById("reportReference").textContent = report.referenceNumber;
-        document.getElementById("reportAddress").textContent = report.address;
-        document.getElementById("reportDate").textContent = "Reported on " + formatDate(report.createdAt, true);
-        document.getElementById("reportDescription").textContent = report.description;
-        document.getElementById("reportReply").textContent = report.latestMessage || "Report has been received.";
-        // peer review from Arleia: uses the date of the latest update, not the date the report was made
-        const history = Array.isArray(report.statusHistory) ? report.statusHistory : [];
-        const latest = history.length ? history[history.length - 1].at : report.createdAt;
-        document.getElementById("reportReplyDate").textContent = formatDate(latest, false);
-        renderHistory(report);
-
+        showReport(report);
         message.hidden = true;
         content.hidden = false;
+
+        // the photo comes after, so the words do not have to wait for it
+        getMyPhoto(reportId).then(function (photo) {
+          if (!photo) return;
+          document.getElementById("reportPhoto").src = photo;
+          document.getElementById("reportPhoto").hidden = false;
+        }).catch(console.error);
+
+        // keep it up to date while the page is open
+        watchReports({
+          onReports: function (reports) {
+            const latest = reports.find(function (item) { return item.id === reportId; });
+            if (latest) showReport(latest);
+          }
+        });
       } catch (error) {
         console.error(error);
         showMessage("The report could not be loaded. Please try again.", true);
       }
+    }
+
+    // fill in the page. Runs again if the Council changes the report while it is open
+    function showReport(report) {
+      document.getElementById("reportIssue").textContent = report.issueType || "Council report";
+      const status = document.getElementById("reportStatus");
+      status.textContent = report.status || "Received";
+      status.className = "report-status " + statusClass(report.status);
+      document.getElementById("reportReference").textContent = report.referenceNumber;
+      document.getElementById("reportAddress").textContent = report.address;
+      document.getElementById("reportDate").textContent = "Reported on " + formatDate(report.createdAt, true);
+      document.getElementById("reportDescription").textContent = report.description;
+      document.getElementById("reportReply").textContent = report.latestMessage || "Report has been received.";
+      // peer review from Arleia: uses the date of the latest update, not the date the report was made
+      const history = Array.isArray(report.statusHistory) ? report.statusHistory : [];
+      const latest = history.length ? history[history.length - 1].at : report.createdAt;
+      document.getElementById("reportReplyDate").textContent = formatDate(latest, false);
+      renderHistory(report);
+      renderTracker(report);
+
+      // they are looking at it now, so it is not news any more. In a tab behind
+      // another one it still is, until they come back to it
+      if (!document.hidden) markSeen(report);
+      else document.addEventListener("visibilitychange", function () { markSeen(report); }, { once: true });
     }
 
     loadReport();
