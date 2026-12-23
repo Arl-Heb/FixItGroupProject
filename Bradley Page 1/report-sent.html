@@ -102,8 +102,6 @@
   <!-- shared header + menu code, leave this as is -->
   <script src="../js/shared.js"></script>
   <script type="module">
-    import { getMyReport } from "../js/firebase.js";
-
     const reportMessage = document.getElementById("reportMessage");
     const referenceCard = document.getElementById("referenceCard");
 
@@ -193,20 +191,21 @@
       });
     }
 
-    // use the report ID in the URL first, then fall back to the same-tab copy
+    // use the same-tab copy first because it shows straight away, then look up
+    // the report ID in the URL (for example when the link is opened again later)
     async function loadReport() {
       const reportId = new URLSearchParams(window.location.search).get("id");
-      let report = null;
+      let report = getStoredReport(reportId);
 
-      if (reportId) {
+      if (!report && reportId) {
         try {
+          // only loaded when it is needed, so the usual visit skips the database
+          const { getMyReport } = await import("../js/firebase.js");
           report = await getMyReport(reportId);
         } catch (error) {
           console.error(error);
         }
       }
-
-      if (!report) report = getStoredReport(reportId);
 
       if (!report) {
         reportMessage.textContent = "This report could not be loaded. Open My reports to find it again.";

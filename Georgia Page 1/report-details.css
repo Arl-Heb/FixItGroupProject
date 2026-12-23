@@ -116,7 +116,8 @@
   line-height: 24px;
   font-weight: 600;
 
-  color: var(--color-action-primary);
+  /* the darker blue, so the words are easy to read on the pale background */
+  color: var(--color-action-hover);
   background: var(--color-bg-subtle);
 
   border: 2px dashed var(--color-action-primary);

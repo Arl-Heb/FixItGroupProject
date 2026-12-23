@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="login.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
 </head>
 <!-- supports-desktop switches on the wide-screen layout from 1100px up -->
@@ -229,9 +232,13 @@
 
     // js interaction
     // Google login is not connected yet, so explain which options are available
-    googleBtn.addEventListener("click", function () {
+    function explainGoogle() {
       showSignInMessage("Google sign-in unavailable", "Use your email and password, or create an account.", true);
-    });
+    }
+    googleBtn.addEventListener("click", explainGoogle);
+
+    // Continue with Google on Welcome comes here too
+    if (new URLSearchParams(window.location.search).has("google")) explainGoogle();
 
     // use the same message box for both successful sign-ins and account errors
     function showSignInMessage(title, message, isError) {
@@ -252,10 +259,19 @@
       loginBtn.textContent = "Signing in...";
 
       try {
-        await signInWithEmail(email.value.trim(), password.value, document.getElementById("keepSignedIn").checked);
+        const { missedReports } = await signInWithEmail(email.value.trim(), password.value, document.getElementById("keepSignedIn").checked);
         // security feature
         // remember who signed in so the menu shows Log out
         fixit.signIn(email.value.trim(), document.getElementById("keepSignedIn").checked);
+
+        // stay here if a guest report did not come across, so they can note its number
+        if (missedReports.length) {
+          loginBtn.textContent = "Signed in";
+          showSignInMessage("You're signed in, but some reports did not move",
+            "Write these numbers down: " + missedReports.join(", ") + ". Your other reports are under My reports in the menu.", true);
+          return;
+        }
+
         showSignInMessage("You're signed in", "Taking you to your reports...", false);
 
         window.setTimeout(function () {
@@ -264,8 +280,16 @@
       } catch (error) {
         console.error(error);
         // security feature
-        let message = "The email or password is incorrect.";
-        if (error.code === "auth/too-many-requests") {
+        // say "incorrect" for a wrong email and a wrong password alike, so nobody can
+        // test which emails have an account. Anything else is not the person's fault
+        const wrongDetails = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/wrong-password",
+          "auth/user-not-found", "auth/invalid-email", "auth/user-disabled"];
+        let message = "Something went wrong while signing you in. Please try again.";
+        if (wrongDetails.includes(error.code)) {
+          message = "The email or password is incorrect.";
+        } else if (error.code === "auth/network-request-failed" || error.code === "unavailable") {
+          message = "FixIt could not connect. Check your internet and try again.";
+        } else if (error.code === "auth/too-many-requests") {
           message = "Too many attempts have been made. Please wait and try again.";
         } else if (error.code === "auth/operation-not-allowed") {
           message = "Email and password login is temporarily unavailable. Please try again later.";

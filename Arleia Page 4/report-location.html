@@ -90,7 +90,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="addressInput" class="field__input" placeholder="Search for an address"
+          <input type="text" id="addressInput" class="field__input" placeholder="Search for an address" maxlength="200"
                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addressList" autocomplete="off">
         </div>
 
@@ -155,7 +155,7 @@
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
-          <input type="text" id="landmarkInput" class="field__input" placeholder="e.g. beside the bus stop">
+          <input type="text" id="landmarkInput" class="field__input" maxlength="200" placeholder="e.g. beside the bus stop">
         </div>
         <p class="field__helper">Helps the team find the exact spot.</p>
       </div>
@@ -213,6 +213,12 @@
     // typing or moves the pin, never on every key press
     const LOOKUP = "https://nominatim.openstreetmap.org";
 
+    // lookups can come back in a different order from how they were asked for. Each
+    // one takes a number, and an answer only counts if nothing newer has started
+    let latestLookup = 0;
+    let pendingLookup = Promise.resolve();   // Continue waits for this one
+    const LOOKUP_LIMIT = 5000;               // give up after 5 seconds on a bad signal
+
     // the coloured message under the GPS button, used for every GPS state
     function showNote(tone, title, message) {
       gpsNote.className = "alert alert--" + tone;
@@ -229,7 +235,7 @@
     if (window.L) {
       map = L.map("map", { scrollWheelZoom: false }).setView(START, 12);
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
@@ -301,6 +307,9 @@
       fixit.save("lat", lat);
       fixit.save("lng", lng);
 
+      // the pin has moved, so "the pin has not moved" is out of date
+      if (gpsNote.classList.contains("alert--warning")) gpsNote.hidden = true;
+
       // a gentle heads-up if it is outside Auckland, but they can still carry on/yellow warning
       areaNote.hidden = inAuckland(lat, lng);
 
@@ -314,48 +323,66 @@
       }
 
       if (options && options.lookUp) {
-        addressFromSpot(lat, lng);
+        pendingLookup = addressFromSpot(lat, lng);
       }
     }
 
     // pin -> address. If the lookup fails the pin still counts, we just show the coordinates
     async function addressFromSpot(lat, lng) {
+      const lookup = ++latestLookup;
       addressPreview.textContent = "Finding the address...";
       try {
-        const response = await fetch(LOOKUP + "/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng);
+        const response = await fetch(LOOKUP + "/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng,
+          { signal: AbortSignal.timeout(LOOKUP_LIMIT) });
         if (!response.ok) throw new Error("lookup failed");
         const place = await response.json();
+        if (lookup !== latestLookup) return;
         setAddress(shortAddress(place) || lat + ", " + lng);
       } catch (e) {
-        setAddress(lat + ", " + lng);
+        if (lookup === latestLookup) setAddress(lat + ", " + lng);
       }
     }
 
     // address -> pin, used when someone types an address and moves on
     async function spotFromAddress(text) {
       if (!map || !text) return;
+      const lookup = ++latestLookup;
+      picked = text;   // so pressing Enter and then leaving the box only asks once
       try {
+        const limit = { signal: AbortSignal.timeout(LOOKUP_LIMIT) };
         // look inside Auckland first, so "Queen Street" finds the Auckland one, as it shows Auckland nice and big on map
         const box = [AUCKLAND.west, AUCKLAND.north, AUCKLAND.east, AUCKLAND.south].join(",");
         // security feature
         const base = LOOKUP + "/search?format=jsonv2&limit=1&countrycodes=nz&q=" + encodeURIComponent(text);
-        let response = await fetch(base + "&viewbox=" + box + "&bounded=1");
+        let response = await fetch(base + "&viewbox=" + box + "&bounded=1", limit);
         if (!response.ok) throw new Error("lookup failed");
         let results = await response.json();
 
         // nothing in Auckland? try the rest of New Zealand, and the warning will show
         if (!results.length) {
-          response = await fetch(base);
+          response = await fetch(base, limit);
           if (!response.ok) throw new Error("lookup failed");
           results = await response.json();
         }
 
+        if (lookup !== latestLookup) return;
         if (results.length) {
           placePin({ lat: Number(results[0].lat), lng: Number(results[0].lon) });
+        } else {
+          checkOldPin();
         }
       } catch (e) {
         // not finding it is fine, the typed address still goes with the report
+        if (lookup === latestLookup) checkOldPin();
       }
+    }
+
+    // the address changed but the pin could not follow it. If they had already set a
+    // spot, that old one would still be sent, so ask them to check it
+    function checkOldPin() {
+      if (fixit.get("lat") === "") return;
+      showNote("warning", "We could not find that address on the map",
+        "The pin has not moved. Drag it to the right spot, or carry on if it is already there.");
     }
 
     // Nominatim gives a very long address, this keeps the parts a person would say
@@ -370,6 +397,7 @@
     // puts an address in the box as if they had typed it
     function setAddress(text) {
       addressInput.value = text;
+      picked = text;
       updateAddress();
     }
 
@@ -463,7 +491,10 @@
       }
     }
 
-    addressInput.addEventListener("input", updateAddress);
+    addressInput.addEventListener("input", function () {
+      latestLookup++;   // typing beats any lookup that has not come back yet
+      updateAddress();
+    });
 
     // once they finish typing (leave the box or press Enter) move the pin to match
     /* ---- address suggestions while typing ----
@@ -476,7 +507,7 @@
     let active = -1;
     let suggestTimer = null;
     let suggestRequest = null;
-    let picked = "";            // the last suggestion chosen, so it is not looked up twice
+    let picked = "";            // the address the pin already follows, so it is not looked up twice
 
     // js interaction
     // waits until they pause typing, then asks for up to 5 Auckland addresses
@@ -558,10 +589,13 @@
       });
       addressList.hidden = false;
       addressInput.setAttribute("aria-expanded", "true");
-      suggestStatus.textContent = suggestions.length + " suggestions. Use the up and down arrows to choose.";
+      suggestStatus.textContent = suggestions.length + (suggestions.length === 1 ? " suggestion" : " suggestions") + ". Use the up and down arrows to choose.";
     }
 
     function closeSuggestions() {
+      // stop anything still on its way, or the list pops back open after they move on
+      clearTimeout(suggestTimer);
+      if (suggestRequest) suggestRequest.abort();
       addressList.hidden = true;
       addressInput.setAttribute("aria-expanded", "false");
       addressInput.removeAttribute("aria-activedescendant");
@@ -583,7 +617,7 @@
     // choosing one fills in the address and moves the pin straight there
     function pickSuggestion(i) {
       const item = suggestions[i];
-      picked = item.label;
+      latestLookup++;
       setAddress(item.label);
       placePin({ lat: item.lat, lng: item.lng });
       closeSuggestions();
@@ -607,7 +641,7 @@
           pickSuggestion(active);
         } else {
           closeSuggestions();
-          spotFromAddress(addressInput.value.trim());
+          pendingLookup = spotFromAddress(addressInput.value.trim());
         }
       }
     });
@@ -619,7 +653,7 @@
     // they picked a suggestion, which has already moved it
     addressInput.addEventListener("change", function () {
       const text = addressInput.value.trim();
-      if (text && text !== picked) spotFromAddress(text);
+      if (text && text !== picked) pendingLookup = spotFromAddress(text);
     });
 
     landmarkInput.addEventListener("input", function () {
@@ -636,12 +670,13 @@
     // coming back from another step? put their answers and the pin back
     function restore() {
       addressInput.value = fixit.get("address");
+      picked = fixit.get("lat") === "" ? "" : addressInput.value;
       landmarkInput.value = fixit.get("landmark");
       updateAddress();
 
       const lat = fixit.get("lat");
       const lng = fixit.get("lng");
-      if (lat !== "" && lng !== "") {
+      if (lat !== "" && lng !== "" && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
         placePin({ lat: Number(lat), lng: Number(lng) });
       }
     }
@@ -655,9 +690,13 @@
       addressInput.focus({ preventScroll: true });
     }
 
+    function isWarning(note) {
+      return !note.hidden && note.classList.contains("alert--warning");
+    }
+
     // js interaction
     // Continue checks the address is there, then carries everything to the next step
-    continueBtn.addEventListener("click", function () {
+    continueBtn.addEventListener("click", async function () {
       if (!addressInput.value.trim()) {
         addressError.hidden = false;
         addressBox.classList.add("is-invalid");
@@ -665,22 +704,33 @@
         return;
       }
 
-      // the issue picked back on step 1 rides along so nothing gets lost
-      const issue = new URLSearchParams(window.location.search).get("issue") || fixit.get("issue") || "";
+      // pressing Continue straight after typing starts the lookup, so give the pin a
+      // moment to catch up. Otherwise the report goes without its exact spot
+      const areaWarned = isWarning(areaNote);
+      const spotWarned = isWarning(gpsNote);
+      const typed = addressInput.value.trim();
+      if (typed !== picked) pendingLookup = spotFromAddress(typed);
 
-      const details = new URLSearchParams({
-        issue: issue,
-        address: addressInput.value.trim(),
-        landmark: landmarkInput.value.trim()
-      });
+      continueBtn.disabled = true;
+      continueBtn.textContent = "Checking the spot...";
+      await pendingLookup;
+      continueBtn.disabled = false;
+      continueBtn.textContent = "Continue";
 
-      // the exact spot goes too, if there is one
-      if (fixit.get("lat") !== "") {
-        details.set("lat", fixit.get("lat"));
-        details.set("lng", fixit.get("lng"));
+      // a warning that has only just appeared needs reading. Pressing again carries on
+      const newWarning = isWarning(areaNote) && !areaWarned ? areaNote
+        : isWarning(gpsNote) && !spotWarned ? gpsNote : null;
+      if (newWarning) {
+        continueBtn.focus({ preventScroll: true });
+        newWarning.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
       }
 
-      window.location.href = "../Georgia Page 1/report-details.html?" + details.toString();
+      // security feature
+      // the address and spot are already saved by fixit.save, so they stay out of the
+      // link, where they would end up in browser history and server logs
+      fixit.save("landmark", landmarkInput.value.trim());
+      window.location.href = "../Georgia Page 1/report-details.html";
     });
   </script>
 </body>
