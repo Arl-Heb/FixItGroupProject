@@ -298,7 +298,7 @@ test.describe("location", () => {
   });
 
   test("picking a house number finds the house", async ({ page, map }) => {
-    map.search = async () => [{ lat: "-36.843500", lon: "174.766500", category: "place" }];
+    map.search = async () => [{ lat: "-36.843500", lon: "174.766500", address: { house_number: "12", road: "Queen Street" } }];
     await page.goto(PAGES.location);
     await page.locator("#addressInput").fill("12 queen street");
     await page.getByRole("option", { name: "12 Queen Street, Auckland Central" }).click();
@@ -308,7 +308,8 @@ test.describe("location", () => {
   });
 
   test("a house number nobody knows goes to the street and says so", async ({ page, map }) => {
-    for (const answer of [[], null, [{ lat: "-36.85", lon: "174.764", category: "highway" }]]) {
+    const wrong = [{ road: "Queen Street" }, { house_number: "9999", road: "Richmond Road" }, { house_number: "271", road: "Queen Street" }];
+    for (const answer of [[], null, wrong.map(address => ({ lat: "-36.9", lon: "174.7", address }))]) {
       map.search = async () => answer;
       await page.goto(PAGES.location);
       await page.locator("#addressInput").fill("");
@@ -317,6 +318,26 @@ test.describe("location", () => {
       await expect(page.locator("#gpsNoteTitle")).toHaveText("We found the street, but not the number");
       expect((await draft(page)).lat).toBeCloseTo(-36.852, 1);
     }
+  });
+
+  test("typing a full address without picking it finds the right street", async ({ page, map }) => {
+    // the real service answers this one with a supermarket on Richmond Road if the suburb is left in
+    map.search = async url => url.searchParams.get("q") === "150 Ponsonby Road"
+      ? [{ lat: "-36.855598", lon: "174.746165" }] : [{ lat: "-36.854214", lon: "174.731543", address: { house_number: "271", road: "Richmond Road" } }];
+    await page.goto(PAGES.location);
+    await page.locator("#addressInput").fill("150 Ponsonby Rd, Grey Lynn");
+    await button(page, "Continue").click();
+    await page.waitForURL(/report-details/);
+    expect((await draft(page)).lat).toBe(-36.855598);
+  });
+
+  test("a guess at a house number is called a guess", async ({ page, map }) => {
+    map.search = async () => [{ lat: "-36.854214", lon: "174.731543", address: { house_number: "271", road: "Richmond Road" } }];
+    await page.goto(PAGES.location);
+    await page.locator("#addressInput").fill("150 Nowhere Street");
+    await button(page, "Continue").click();
+    await expect(page.locator("#gpsNoteTitle")).toHaveText("We could not find that house number");
+    await expect(page).toHaveURL(/report-location/);
   });
 
   test("landmarks still come from the map service, and the list stays closed after leaving", async ({ page, map }) => {
