@@ -1,0 +1,421 @@
+<!--
+  Arleia's page
+  Council staff - every report in one list, to sort, give to a team, reply to and close.
+  Only people in the staff list get to see anything. The database checks that, not
+  this page (see firestore.rules).
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixIt - Council Staff</title>
+  <meta name="description" content="FixIt - report street and community issues to the Council.">
+  <!-- not a page for the public, so keep it out of search results -->
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="council.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the account and database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<!-- supports-desktop switches on the wide-screen layout from 1100px up -->
+<body class="supports-desktop">
+  <!-- below is hidden until someone presses Tab. It lets keyboard and screen
+       reader users jump past the header straight to the page content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="page page--canvas">
+
+    <!-- below builds the shared header, the logo, back arrow and menu -->
+    <header class="site-header" data-header></header>
+
+    <main id="main" tabindex="-1" class="page__content page__stack">
+
+      <h1>Council staff</h1>
+
+      <!-- below shows while checking who they are, and if they cannot come in -->
+      <div class="staff-message" id="staffMessage">
+        <p id="staffMessageText" role="status">Checking your account…</p>
+        <a class="btn btn--primary" id="staffLogIn" href="../Arleia Page 5/login.html?next=council" hidden>Log in</a>
+      </div>
+
+      <!-- below is the whole tool. Empty and hidden for anyone who is not staff -->
+      <div class="staff" id="staff" hidden>
+
+        <!-- how many there are of each. Pressing one shows only those -->
+        <div class="tally" id="tally" role="group" aria-label="Show reports by progress"></div>
+
+        <div class="staff-filters">
+          <label class="staff-filters__item staff-filters__item--wide">
+            <span class="field__label">Search</span>
+            <input type="search" class="field__input" id="search" maxlength="100" placeholder="Number, address, problem or words">
+          </label>
+          <label class="staff-filters__item">
+            <span class="field__label">Team</span>
+            <select class="field__input" id="teamFilter"></select>
+          </label>
+          <label class="staff-filters__item">
+            <span class="field__label">Sort by</span>
+            <select class="field__input" id="sort">
+              <option value="oldest">Oldest first</option>
+              <option value="newest">Newest first</option>
+              <option value="votes">Most Me toos</option>
+              <option value="issue">Problem, A to Z</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="text-muted" id="staffCount" role="status"></p>
+        <ul class="staff-list" id="staffList"></ul>
+        <button type="button" class="btn btn--outline" id="showMore" hidden>Show more</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- shared header + menu code, leave this as is -->
+  <script src="../js/shared.js"></script>
+
+  <script type="module">
+    import { checkStaff, getAllReports, getReportPhoto, updateReport } from "../js/staff.js";
+
+    // the teams a report can go to. Change the names here
+    const TEAMS = ["Roads and footpaths", "Street lighting", "Graffiti removal", "Rubbish and bins",
+      "Parks and playgrounds", "Stormwater", "Customer services"];
+    const STATUSES = ["Received", "In progress", "Fixed", "Closed"];
+    const PAGE = 25;   // how many show at once
+
+    // what the person hears if staff change the status without writing anything
+    const USUAL_MESSAGES = {
+      "Received": "We are having another look at this report.",
+      "In progress": "This has been given to a team to sort out.",
+      "Fixed": "This has been fixed. Thank you for letting us know."
+    };
+
+    // the bits of the page this code talks to
+    const messageBox = document.getElementById("staffMessage");
+    const messageText = document.getElementById("staffMessageText");
+    const tally = document.getElementById("tally");
+    const search = document.getElementById("search");
+    const teamFilter = document.getElementById("teamFilter");
+    const sort = document.getElementById("sort");
+    const list = document.getElementById("staffList");
+    const count = document.getElementById("staffCount");
+    const showMore = document.getElementById("showMore");
+
+    let reports = [];
+    let status = "Received";   // new ones first, they are the ones waiting on staff
+    let showing = PAGE;
+
+    // makes an element with some text in it
+    function make(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      // security feature
+      // everything here was typed by a stranger, so it only ever goes in as text
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function choices(select, options) {
+      options.forEach(function ([value, text]) {
+        const option = make("option", "", text);
+        option.value = value;
+        select.append(option);
+      });
+    }
+    choices(teamFilter, [["", "All teams"], ["none", "No team yet"]].concat(TEAMS.map(function (team) { return [team, team]; })));
+
+    function toTime(value) {
+      return value && typeof value.toMillis === "function" ? value.toMillis() : 0;
+    }
+
+    function formatDate(value) {
+      if (!toTime(value)) return "Date unavailable";
+      return new Intl.DateTimeFormat("en-NZ", { day: "numeric", month: "short", year: "numeric" }).format(value.toDate());
+    }
+
+    function statusClass(name) {
+      return "staff-status staff-status--" + { "In progress": "progress", "Fixed": "fixed", "Closed": "closed" }[name];
+    }
+
+    /* ---- the list ---- */
+    const SORTS = {
+      oldest: function (a, b) { return toTime(a.createdAt) - toTime(b.createdAt); },
+      newest: function (a, b) { return toTime(b.createdAt) - toTime(a.createdAt); },
+      votes: function (a, b) { return b.votes - a.votes || toTime(a.createdAt) - toTime(b.createdAt); },
+      issue: function (a, b) { return a.issueType.localeCompare(b.issueType) || toTime(a.createdAt) - toTime(b.createdAt); }
+    };
+
+    // the search box and team, before the status is taken into account
+    function matching() {
+      const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+      return reports.filter(function (report) {
+        if (teamFilter.value === "none" && report.assignedTo) return false;
+        if (teamFilter.value && teamFilter.value !== "none" && report.assignedTo !== teamFilter.value) return false;
+        const text = [report.referenceNumber, report.issueType, report.address, report.landmark, report.description]
+          .join(" ").toLowerCase();
+        return words.every(function (word) { return text.includes(word); });
+      });
+    }
+
+    function showTally(found) {
+      tally.replaceChildren();
+      STATUSES.concat("All").forEach(function (name) {
+        const total = name === "All" ? found.length : found.filter(function (report) { return report.status === name; }).length;
+        const button = make("button", "tally__item");
+        button.type = "button";
+        button.setAttribute("aria-pressed", name === status);
+        button.append(make("span", "tally__number", String(total)), make("span", "", name));
+        // js interaction
+        button.addEventListener("click", function () {
+          status = name;
+          showing = PAGE;
+          show();
+          tally.querySelector('[aria-pressed="true"]').focus();
+        });
+        tally.append(button);
+      });
+    }
+
+    function show() {
+      const found = matching();
+      showTally(found);
+      const chosen = found
+        .filter(function (report) { return status === "All" || report.status === status; })
+        .sort(SORTS[sort.value]);
+
+      list.replaceChildren(...chosen.slice(0, showing).map(createRow));
+      showMore.hidden = chosen.length <= showing;
+      count.textContent = chosen.length === 0
+        ? (reports.length ? "No reports match." : "No reports have been sent yet.")
+        : chosen.length + (chosen.length === 1 ? " report" : " reports");
+    }
+
+    // js interaction
+    [search, teamFilter, sort].forEach(function (control) {
+      control.addEventListener("input", function () {
+        showing = PAGE;
+        show();
+      });
+    });
+    showMore.addEventListener("click", function () {
+      showing += PAGE;
+      show();
+    });
+
+    /* ---- one report ----
+       The top line is always there. Pressing it opens the rest underneath. */
+    function createRow(report) {
+      const row = make("li", "staff-report");
+      const top = make("button", "staff-report__top");
+      const body = make("div", "staff-report__body");
+      top.type = "button";
+      top.setAttribute("aria-expanded", "false");
+      body.id = "report-" + report.id;
+      body.hidden = true;
+      top.setAttribute("aria-controls", body.id);
+      fillTop(top, report);
+
+      // js interaction
+      top.addEventListener("click", function () {
+        const opening = body.hidden;
+        if (opening && !body.childElementCount) fillBody(body, report, row);
+        body.hidden = !opening;
+        top.setAttribute("aria-expanded", opening);
+      });
+
+      row.append(top, body);
+      return row;
+    }
+
+    function fillTop(top, report) {
+      const words = make("span", "staff-report__words");
+      words.append(
+        make("span", "staff-report__title", report.issueType),
+        make("span", "", report.address),
+        make("span", "staff-report__small", [
+          report.referenceNumber,
+          formatDate(report.createdAt),
+          report.assignedTo,
+          report.votes ? report.votes + " Me too" + (report.votes === 1 ? "" : "s") : ""
+        ].filter(Boolean).join(" · "))
+      );
+      top.replaceChildren(words, make("span", statusClass(report.status), report.status));
+    }
+
+    function fact(name, ...values) {
+      const line = make("div", "staff-fact");
+      const detail = make("dd");
+      detail.append(...values);
+      line.append(make("dt", "", name), detail);
+      return line;
+    }
+
+    function fillBody(body, report, row) {
+      const facts = make("dl", "staff-facts");
+      facts.append(fact("What happened", report.description));
+      if (report.landmark) facts.append(fact("Landmark", report.landmark));
+
+      if (report.latitude !== null && report.longitude !== null) {
+        const spot = make("a", "", "Open the exact spot on a map");
+        spot.href = "https://www.openstreetmap.org/?mlat=" + Number(report.latitude) + "&mlon=" + Number(report.longitude) +
+          "#map=19/" + Number(report.latitude) + "/" + Number(report.longitude);
+        // security feature
+        spot.target = "_blank";
+        spot.rel = "noopener noreferrer";
+        facts.append(fact("Pin", spot));
+      }
+
+      const contact = [report.contactName, report.contactEmail, report.contactPhone].filter(Boolean).join(" · ");
+      facts.append(fact("Contact", contact ? contact + (report.wantsUpdates ? " (wants updates)" : "") : "Anonymous"));
+      facts.append(fact("Last message", report.latestMessage));
+
+      const history = make("ol", "staff-history");
+      report.statusHistory.forEach(function (entry) {
+        history.append(make("li", "", formatDate(entry.at) + " · " + entry.status));
+      });
+      facts.append(fact("History", history));
+
+      body.replaceChildren(facts, createForm(report, row));
+
+      // the photo is only fetched now, for this one report
+      getReportPhoto(report).then(function (link) {
+        if (!link) return;
+        const photo = make("img", "staff-photo");
+        photo.src = link;
+        photo.alt = "Photo sent with report " + report.referenceNumber;
+        facts.after(photo);
+      }).catch(console.error);
+    }
+
+    // a label with something to fill in underneath
+    function field(text, control) {
+      const label = make("label", "staff-form__field");
+      label.append(make("span", "field__label", text), control);
+      return label;
+    }
+
+    function createForm(report, row) {
+      const form = make("form", "staff-form");
+      form.noValidate = true;
+
+      const statusBox = make("select", "field__input");
+      choices(statusBox, STATUSES.map(function (name) { return [name, name === "Closed" ? "Closed, not fixed" : name]; }));
+      statusBox.value = report.status;
+
+      const teamBox = make("select", "field__input");
+      const teams = report.assignedTo && !TEAMS.includes(report.assignedTo) ? TEAMS.concat(report.assignedTo) : TEAMS;
+      choices(teamBox, [["", "No team yet"]].concat(teams.map(function (team) { return [team, team]; })));
+      teamBox.value = report.assignedTo || "";
+
+      const messageInput = make("textarea", "field__input staff-form__message");
+      messageInput.maxLength = 1000;
+      messageInput.rows = 3;
+
+      const note = make("p", "field__helper");
+      note.setAttribute("role", "status");
+      const save = make("button", "btn btn--primary", "Save changes");
+      save.type = "submit";
+
+      // js interaction
+      // giving a new report to a team means someone is on to it
+      teamBox.addEventListener("change", function () {
+        if (teamBox.value && statusBox.value === "Received") statusBox.value = "In progress";
+        hint();
+      });
+      statusBox.addEventListener("change", hint);
+
+      // say what the person will be told if this is left empty
+      function hint() {
+        note.classList.remove("field__helper--error");
+        messageInput.placeholder = statusBox.value === report.status ? ""
+          : USUAL_MESSAGES[statusBox.value] || "Why is it being closed?";
+      }
+
+      // js interaction
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        note.classList.remove("field__helper--error");
+
+        const changed = statusBox.value !== report.status;
+        const message = messageInput.value.trim() || (changed && USUAL_MESSAGES[statusBox.value]) || "";
+        if (!changed && !message && teamBox.value === (report.assignedTo || "")) {
+          note.textContent = "Nothing has been changed.";
+          return;
+        }
+        // closing something without fixing it needs a reason
+        if (changed && !message) {
+          note.classList.add("field__helper--error");
+          note.textContent = "Write a message saying why it is being closed.";
+          messageInput.focus();
+          return;
+        }
+
+        save.disabled = true;
+        save.textContent = "Saving...";
+        try {
+          const saved = await updateReport(report, { status: statusBox.value, team: teamBox.value, message: message });
+          Object.assign(report, saved);
+
+          // redraw this one where it is. It moves to its new place the next time the
+          // list changes, so it does not vanish while they are still looking at it
+          fillTop(row.querySelector(".staff-report__top"), report);
+          const body = row.querySelector(".staff-report__body");
+          fillBody(body, report, row);
+          showTally(matching());
+          const done = body.querySelector('[role="status"]');
+          done.textContent = changed || message ? "Saved. The person who sent it will see this." : "Saved.";
+          body.querySelector('button[type="submit"]').focus({ preventScroll: true });
+        } catch (error) {
+          console.error(error);
+          note.classList.add("field__helper--error");
+          note.textContent = error.code === "changed"
+            ? "Someone else has just changed this report. Refresh the page to see it, then try again."
+            : "This could not be saved. Please try again.";
+          save.disabled = false;
+          save.textContent = "Save changes";
+        }
+      });
+
+      form.append(field("Progress", statusBox), field("Team", teamBox),
+        field("Message to the person who sent it", messageInput), save, note);
+      return form;
+    }
+
+    /* ---- letting people in ---- */
+    async function start() {
+      try {
+        const person = await checkStaff();
+        if (!person.signedIn) {
+          messageText.textContent = "Log in with your staff account to see and update reports.";
+          document.getElementById("staffLogIn").hidden = false;
+          return;
+        }
+        if (!person.isStaff) {
+          // the ID is what goes in the staff list, and it is only shown to its owner
+          messageText.textContent = "This account is not on the staff list. To be added, give your FixIt admin this user ID: ";
+          messageText.append(make("code", "staff-id", person.userId));
+          return;
+        }
+
+        messageText.textContent = "Loading reports…";
+        reports = await getAllReports();
+        show();
+        messageBox.hidden = true;
+        document.getElementById("staff").hidden = false;
+      } catch (error) {
+        console.error(error);
+        messageBox.classList.add("staff-message--error");
+        messageText.textContent = "The reports could not be loaded. Check your internet and refresh the page.";
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>

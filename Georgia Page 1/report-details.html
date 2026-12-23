@@ -160,7 +160,7 @@
                 +
               </span>
 
-              <span>
+              <span id="photoButtonText">
                 Choose a photo
               </span>
 
@@ -181,6 +181,29 @@
               Optional &middot; JPG or PNG &middot; Max 10 MB
             </p>
             
+            <!-- the chosen photo, with a way to take it off again -->
+            <div
+              class="photo-preview"
+              id="photoPreview"
+              hidden
+            >
+
+              <img
+                class="photo-preview__image"
+                id="photoImage"
+                alt="The photo you chose"
+              >
+
+              <button
+                type="button"
+                class="photo-preview__remove"
+                id="photoRemove"
+              >
+                Remove photo
+              </button>
+
+            </div>
+
             <p
               class="field__helper"
               id="photoStatus"

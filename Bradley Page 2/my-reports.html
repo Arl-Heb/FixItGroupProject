@@ -47,6 +47,13 @@
 
       <p class="reports-message" id="reportsMessage" role="status">Loading your reports…</p>
 
+      <!-- turns on phone and computer notifications. Only shows if there is a report to
+           hear about, and the browser can show them -->
+      <div class="alerts-card" id="alertsCard" hidden>
+        <p id="alertsText" role="status">Get a notification when the Council updates a report, while FixIt is open in your browser.</p>
+        <button type="button" class="btn btn--outline" id="alertsButton">Turn on notifications</button>
+      </div>
+
       <!-- Cards are added here from the user's Firestore reports. -->
       <section class="reports-list" id="reportsList" aria-label="Your reports"></section>
 
@@ -61,6 +68,7 @@
   <script src="../js/shared.js"></script>
   <script type="module">
     import { getMyReports } from "../js/firebase.js";
+    import { alertsState, showCount, turnOnAlerts, watchReports, whatsNew } from "../js/updates.js";
 
     const list = document.getElementById("reportsList");
     const pageMessage = document.getElementById("reportsMessage");
@@ -87,10 +95,11 @@
       const normalised = (status || "").toLowerCase();
       if (normalised === "fixed") return "status--fixed";
       if (normalised === "in progress") return "status--progress";
+      if (normalised === "closed") return "status--closed";
       return "status--received";
     }
 
-    function createReportCard(report) {
+    function createReportCard(report, isNew) {
       const card = document.createElement("article");
       card.className = "report-card";
 
@@ -137,8 +146,49 @@
       link.setAttribute("aria-label", "View " + (report.issueType || "Council") + " report, " + (report.referenceNumber || ""));
 
       card.append(heading, details, reply, link);
+
+      // the Council has changed this one since it was last opened
+      if (isNew) {
+        const badge = document.createElement("span");
+        badge.className = "notification-badge";
+        badge.textContent = "1";
+        badge.setAttribute("aria-hidden", "true");
+        const updated = document.createElement("span");
+        updated.className = "report-card__updated";
+        updated.textContent = "Updated";
+        heading.after(updated);
+        card.append(badge);
+      }
       return card;
     }
+
+    // draw the list, with a badge on any report the Council has changed
+    function showReports(reports) {
+      const fresh = whatsNew(reports);
+      list.replaceChildren();
+      reports.forEach(function (report) {
+        list.append(createReportCard(report, fresh.includes(report)));
+      });
+      showCount(fresh.length);
+      document.getElementById("alertsCard").hidden = alertsState() !== "default";
+    }
+
+    // js interaction
+    // the browser asks for permission, so only do this when they press the button
+    document.getElementById("alertsButton").addEventListener("click", async function () {
+      const text = document.getElementById("alertsText");
+      try {
+        const answer = await turnOnAlerts();
+        if (answer === "default") return;   // they closed the question without answering
+        text.textContent = answer === "granted"
+          ? "Notifications are on. Keep FixIt open in a tab to get them."
+          : "Notifications are blocked. You can still see updates here.";
+        document.getElementById("alertsButton").hidden = true;
+      } catch (error) {
+        console.error(error);
+        text.textContent = "Notifications could not be turned on. You can still see updates here.";
+      }
+    });
 
     // Bradley's JS interaction 2. Load saved reports and display them as report cards
     async function loadReports() {
@@ -162,8 +212,17 @@
         }
 
         pageMessage.hidden = true;
-        reports.forEach(function (report) {
-          list.append(createReportCard(report));
+        showReports(reports);
+
+        // keep looking for changes while the page is open
+        let shown = JSON.stringify(reports);
+        watchReports({
+          onReports: function (latest) {
+            // leave the page alone if nothing has changed, so it does not jump about
+            if (!latest.length || JSON.stringify(latest) === shown) return;
+            shown = JSON.stringify(latest);
+            showReports(latest);
+          }
         });
       } catch (error) {
         console.error(error);

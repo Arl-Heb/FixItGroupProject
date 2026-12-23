@@ -65,8 +65,9 @@
 
       <!-- Continue with Google - both Arleia and Bradley had this idea in their own designs.
            The "G" logo itself is Google's own multi-colour mark, not from our Figma file.
-           It is not connected yet, so the log in page explains what to use instead -->
-      <a href="../Arleia Page 5/login.html?google=1" class="btn btn--google">
+           The link is only for when the sign-in code cannot load. Then the log in page
+           has the same button -->
+      <a href="../Arleia Page 5/login.html" class="btn btn--google" id="googleLink">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.9-2.26 5.35-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
@@ -76,10 +77,64 @@
         Continue with Google
       </a>
 
+      <!-- below only shows if Google sign-in did not work -->
+      <div class="alert alert--error" id="googleNote" role="alert" hidden>
+        <div class="alert__copy">
+          <p class="alert__title"></p>
+          <p class="alert__message"></p>
+        </div>
+      </div>
+
+      <!-- anyone can look at the map, with or without an account -->
+      <a href="../Arleia Page 6/reports-map.html" class="btn btn--outline">See reports near you</a>
+
       <p class="text-helper welcome-content__helper">No account needed to report an issue.</p>
     </main>
   </div>
   <!-- shared code: needed here for the "You've been logged out" message -->
   <script src="../js/shared.js"></script>
+  <script>
+    // Continue with Google. The account code is big, so it is only fetched when
+    // someone goes to press the button, which keeps this page quick for everyone else
+    const googleLink = document.getElementById("googleLink");
+    const googleNote = document.getElementById("googleNote");
+    let google = null;
+
+    function getGoogle() {
+      if (!google) {
+        google = import("../js/google.js");
+        google.catch(function () { google = null; });
+      }
+      return google;
+    }
+
+    // js interaction
+    ["pointerenter", "pointerdown", "focus"].forEach(function (moment) {
+      googleLink.addEventListener(moment, getGoogle);
+    });
+
+    // js interaction
+    googleLink.addEventListener("click", async function (event) {
+      event.preventDefault();
+      googleNote.hidden = true;
+
+      let code;
+      try {
+        code = await getGoogle();
+      } catch (e) {
+        window.location.href = googleLink.href;
+        return;
+      }
+
+      const problem = await code.continueWithGoogle(false);
+      if (!problem) {
+        window.location.href = "../Bradley Page 2/my-reports.html";
+        return;
+      }
+      googleNote.querySelector(".alert__title").textContent = problem.title;
+      googleNote.querySelector(".alert__message").textContent = problem.message;
+      googleNote.hidden = false;
+    });
+  </script>
 </body>
 </html>

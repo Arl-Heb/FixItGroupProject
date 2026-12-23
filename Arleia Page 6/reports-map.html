@@ -1,0 +1,350 @@
+<!--
+  Arleia's page
+  Map of reports - everything people have reported, so you can see what the Council
+  already knows about and press Me too instead of reporting it again.
+  It only shows the kind of problem, the spot and how far along it is.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixIt - Map of Reports</title>
+  <meta name="description" content="FixIt - report street and community issues to the Council.">
+  <link rel="icon" href="../assets/logo/fixit-logo-navy.svg" type="image/svg+xml">
+  <!-- security feature -->
+  <!-- below is the map library, loaded before our own styles so ours win -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="reports-map.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- starts loading the database code early, so reports show sooner -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="../js/firebase.js">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<!-- supports-desktop switches on the wide-screen layout from 1100px up -->
+<body class="supports-desktop">
+  <!-- below is hidden until someone presses Tab. It lets keyboard and screen
+       reader users jump past the header straight to the page content -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="page page--canvas">
+
+    <!-- below builds the shared header, the logo, back arrow and menu -->
+    <header class="site-header" data-header></header>
+
+    <main id="main" tabindex="-1" class="page__content page__stack">
+
+      <h1>Map of reports</h1>
+      <p>See what has already been reported. If you have the same problem, press Me too so the Council knows it affects more people.</p>
+
+      <!-- below narrows down what shows on the map and in the list -->
+      <div class="filters">
+        <label class="filters__item">
+          <span class="field__label">Progress</span>
+          <select class="field__input" id="statusFilter">
+            <option value="open">Not fixed yet</option>
+            <option value="Received">Received</option>
+            <option value="In progress">In progress</option>
+            <option value="Fixed">Fixed</option>
+            <option value="all">Everything</option>
+          </select>
+        </label>
+        <label class="filters__item">
+          <span class="field__label">Problem</span>
+          <select class="field__input" id="issueFilter">
+            <option value="">All problems</option>
+            <option>Graffiti</option>
+            <option>Pothole or road damage</option>
+            <option>Broken streetlight</option>
+            <option>Rubbish or illegal dumping</option>
+            <option>Overflowing bin</option>
+            <option>Damaged playground</option>
+            <option>Blocked drain</option>
+            <option>Fallen tree</option>
+            <option>Abandoned trolley</option>
+            <option>Other community issue</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-side">
+          <!-- below is the live map. Everything on it is in the list as well, so
+               nobody has to use the map to get to a report -->
+          <div class="map" id="map" role="region" aria-label="Map of reports. The same reports are in the list after it"></div>
+          <p class="map__fallback" id="mapFallback" hidden>The map could not load, but the reports are still listed here.</p>
+
+          <!-- what the pin colours mean. Each pin has its own mark too, not only a colour -->
+          <ul class="map-key" aria-label="What the pins mean">
+            <li><span class="map-key__pin map-key__pin--received" aria-hidden="true">!</span> Received</li>
+            <li><span class="map-key__pin map-key__pin--progress" aria-hidden="true">…</span> In progress</li>
+            <li><span class="map-key__pin map-key__pin--fixed" aria-hidden="true">✓</span> Fixed</li>
+          </ul>
+
+          <button type="button" class="btn btn--outline" id="nearMe">Show reports near me</button>
+          <p class="field__helper" id="nearMeNote" role="status"></p>
+        </div>
+
+        <section class="map-list" aria-labelledby="listHeading">
+          <h2 id="listHeading">In this area</h2>
+          <p class="map-message" id="mapMessage" role="status">Loading reports…</p>
+          <ul class="map-reports" id="mapReports"></ul>
+        </section>
+      </div>
+
+      <a href="../Arleia Page 3/report-issue.html" class="btn btn--primary">Report a new problem</a>
+    </main>
+  </div>
+
+  <!-- shared header + menu code, leave this as is -->
+  <script src="../js/shared.js"></script>
+
+  <!-- security feature -->
+  <!-- below is the map library itself -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script type="module">
+    import { getPublicReports, isOpen, voteButton } from "../js/public-reports.js";
+    import { suburbNear } from "../js/streets.js";
+
+    // the bits of the page this code talks to
+    const list = document.getElementById("mapReports");
+    const pageMessage = document.getElementById("mapMessage");
+    const statusFilter = document.getElementById("statusFilter");
+    const issueFilter = document.getElementById("issueFilter");
+    const nearMe = document.getElementById("nearMe");
+    const nearMeNote = document.getElementById("nearMeNote");
+
+    const START = [-36.8521, 174.7632];   // central Auckland, same as the location step
+    const LIST_LIMIT = 20;                // the list only gets this long, zoom in for the rest
+
+    let reports = [];
+    let loaded = false;
+    const pins = new Map();   // report id -> its pin
+
+    const LOOKS = {
+      "Received": ["received", "!"],
+      "In progress": ["progress", "…"],
+      "Fixed": ["fixed", "✓"],
+      "Closed": ["closed", "–"]
+    };
+
+    function look(report) {
+      return LOOKS[report.status] || LOOKS["Received"];
+    }
+
+    /* ---- the map ---- */
+    let map = null;
+    let layer = null;
+
+    // if Leaflet did not load (no signal, blocked) the list still works
+    if (window.L) {
+      map = L.map("map", { scrollWheelZoom: false }).setView(START, 11);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+
+      // the list follows the map
+      map.on("moveend", showList);
+    } else {
+      document.getElementById("map").hidden = true;
+      document.getElementById("mapFallback").hidden = false;
+      document.getElementById("listHeading").textContent = "Reports";
+    }
+
+    function chosen() {
+      return reports.filter(function (report) {
+        const status = statusFilter.value;
+        const rightStatus = status === "all" || (status === "open" ? isOpen(report) : report.status === status);
+        return rightStatus && (!issueFilter.value || report.issueType === issueFilter.value);
+      });
+    }
+
+    function showPins() {
+      if (!map) return;
+      layer.clearLayers();
+      pins.clear();
+      chosen().forEach(function (report) {
+        const [name, mark] = look(report);
+        const pin = L.marker([report.latitude, report.longitude], {
+          icon: L.divIcon({
+            className: "report-pin report-pin--" + name,
+            html: '<span aria-hidden="true">' + mark + "</span>",
+            iconSize: [30, 30]
+          }),
+          // the list is the keyboard way in. Hundreds of pins to tab through would not help
+          keyboard: false
+        });
+        pin.bindPopup(function () { return popup(report); }, { minWidth: 200 });
+        pin.addTo(layer);
+        pins.set(report.id, pin);
+      });
+    }
+
+    function formatDate(value) {
+      return new Intl.DateTimeFormat("en-NZ", { day: "numeric", month: "short", year: "numeric" }).format(value.toDate());
+    }
+
+    // makes an element with some text in it
+    function make(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      // security feature
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    /* ---- pressing a pin ----
+       Nominatim turns the spot into an address. That is one request, only when
+       someone opens a pin, and the answer is kept in case they open it again. */
+    const addresses = new Map();
+
+    async function addressOf(report) {
+      if (!addresses.has(report.id)) {
+        const response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=" +
+          report.latitude + "&lon=" + report.longitude, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error("lookup failed");
+        const a = (await response.json()).address || {};
+        addresses.set(report.id, [a.road || a.pedestrian || a.footway || a.path, a.suburb || a.town || a.city].filter(Boolean).join(", "));
+      }
+      return addresses.get(report.id);
+    }
+
+    function popup(report) {
+      const box = make("div", "report-popup");
+      const place = make("p", "", report.suburb || "");
+      box.append(
+        make("p", "report-popup__title", report.issueType),
+        place,
+        make("p", "", report.status + " · reported " + formatDate(report.createdAt))
+      );
+      if (isOpen(report)) box.append(voteButton(report));
+      addressOf(report)
+        .then(function (address) { if (address) place.textContent = address; })
+        .catch(function () {});   // the suburb is already there
+      return box;
+    }
+
+    /* ---- the list ---- */
+    function listItem(report) {
+      const item = make("li", "map-report");
+      const heading = make("div", "map-report__heading");
+      heading.append(
+        make("h3", "map-report__title", report.issueType),
+        make("span", "map-report__status map-report__status--" + look(report)[0], report.status)
+      );
+      const where = [report.suburb, "reported " + formatDate(report.createdAt)].filter(Boolean).join(", ");
+      item.append(heading, make("p", "map-report__where", where.charAt(0).toUpperCase() + where.slice(1)));
+
+      const actions = make("div", "map-report__actions");
+      if (isOpen(report)) actions.append(voteButton(report));
+      if (map) {
+        const show = make("button", "map-report__show", "Show on map");
+        show.type = "button";
+        show.setAttribute("aria-label", "Show on map: " + report.issueType + (report.suburb ? ", " + report.suburb : ""));
+        // js interaction
+        show.addEventListener("click", function () {
+          map.setView([report.latitude, report.longitude], 17, { animate: false });
+          pins.get(report.id).openPopup();
+          document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        actions.append(show);
+      }
+      item.append(actions);
+      return item;
+    }
+
+    function showList() {
+      if (!loaded) return;
+      const area = map && map.getBounds();
+      const here = chosen().filter(function (report) {
+        return !area || area.contains([report.latitude, report.longitude]);
+      });
+
+      // moving to a report they pressed in the list redraws it, so keep their place
+      const focused = document.activeElement && list.contains(document.activeElement)
+        ? document.activeElement.getAttribute("aria-label") : null;
+      list.replaceChildren(...here.slice(0, LIST_LIMIT).map(listItem));
+      if (focused) {
+        const same = Array.from(list.querySelectorAll("button")).find(function (button) {
+          return button.getAttribute("aria-label") === focused;
+        });
+        if (same) same.focus({ preventScroll: true });
+      }
+
+      if (!here.length) {
+        pageMessage.textContent = reports.length
+          ? "Nothing here matches. Move the map, zoom out, or change the choices above."
+          : "Nothing has been reported yet.";
+      } else if (here.length > LIST_LIMIT) {
+        pageMessage.textContent = "Showing the newest " + LIST_LIMIT + " of " + here.length + ". Zoom in to see the rest.";
+      } else {
+        pageMessage.textContent = here.length + (here.length === 1 ? " report" : " reports");
+      }
+    }
+
+    // js interaction
+    [statusFilter, issueFilter].forEach(function (filter) {
+      filter.addEventListener("change", function () {
+        showPins();
+        showList();
+      });
+    });
+
+    // js interaction
+    // Location is only ever asked for when they press the button
+    nearMe.hidden = !map || !("geolocation" in navigator);
+    nearMe.addEventListener("click", function () {
+      nearMe.disabled = true;
+      nearMeNote.textContent = "Finding you...";
+      navigator.geolocation.getCurrentPosition(function (position) {
+        nearMe.disabled = false;
+        nearMeNote.textContent = "";
+        map.setView([position.coords.latitude, position.coords.longitude], 15);
+      }, function () {
+        nearMe.disabled = false;
+        nearMeNote.textContent = "We could not find you. Move the map to your area instead.";
+      }, { timeout: 10000, maximumAge: 300000 });
+    });
+
+    async function load() {
+      try {
+        reports = await getPublicReports();
+      } catch (error) {
+        console.error(error);
+        pageMessage.classList.add("map-message--error");
+        pageMessage.textContent = error.code === "permission-denied"
+          ? "The map of reports is not switched on yet. You can still report a problem."
+          : "The reports could not be loaded. Check your internet and refresh the page.";
+        return;
+      }
+
+      loaded = true;
+      showPins();
+
+      // if everything is further out than central Auckland, go to where it is
+      const open = chosen().map(function (report) { return [report.latitude, report.longitude]; });
+      if (map && open.length && !open.some(function (spot) { return map.getBounds().contains(spot); })) {
+        map.fitBounds(open, { maxZoom: 14, padding: [30, 30], animate: false });
+      }
+      showList();
+
+      // suburb names come from our own street list, which can arrive a bit later
+      if (!reports.length) return;
+      try {
+        for (const report of reports) report.suburb = await suburbNear({ lat: report.latitude, lng: report.longitude });
+        showList();
+      } catch (e) {}   // the list works without them
+    }
+
+    load();
+  </script>
+</body>
+</html>

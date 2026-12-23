@@ -67,6 +67,14 @@
         </div>
       </section>
 
+      <!-- only shows if the report was saved but its photo was not -->
+      <div class="alert alert--warning" id="photoMissed" role="status" hidden>
+        <div class="alert__copy">
+          <p class="alert__title">Your photo did not send</p>
+          <p class="alert__message">The rest of your report is in, so there is no need to send it again.</p>
+        </div>
+      </div>
+
       <!-- info on the three stages that follow after a report is sent -->
       <section class="next-section" aria-labelledby="next-heading">
         <h2 id="next-heading">What happens next?</h2>
@@ -86,9 +94,10 @@
         </ol>
       </section>
       
-      <!-- below are two buttons to navigate to My Reports or report another issue -->
+      <!-- below are the buttons to navigate to My Reports, see the map, or report another issue -->
       <div class="report-actions">
         <a href="../Bradley Page 2/my-reports.html" class="btn btn--primary">My reports</a>
+        <a href="../Arleia Page 6/reports-map.html" class="btn btn--outline">See other reports on the map</a>
         <a href="../Arleia Page 3/report-issue.html" class="btn btn--outline">Report another issue</a>
       </div>
 
@@ -142,6 +151,7 @@
       copyButton.setAttribute("aria-label", "Copy reference number " + report.referenceNumber);
       reportMessage.hidden = true;
       referenceCard.hidden = false;
+      document.getElementById("photoMissed").hidden = !report.photoMissed;
 
       // Bradley's JS interaction 1. Copy reference number to clipboard
       async function copyReferenceNumber() {

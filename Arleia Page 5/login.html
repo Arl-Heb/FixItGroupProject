@@ -123,10 +123,11 @@
         <span class="checkbox__label">Keep me signed in on this device</span>
       </label>
 
-      <!-- below are the three ways out of this page -->
+      <!-- below are the ways out of this page -->
       <button type="button" class="btn btn--primary" id="loginBtn">Log in</button>
       <a href="../Bradley Page 4/create-account.html" class="btn btn--outline">Create an account</a>
       <a href="../Arleia Page 3/report-issue.html" class="text-link-btn">Report without an account</a>
+      <a href="../Arleia Page 7/council.html" class="text-link-btn">Council staff page</a>
     </main>
   </div>
 
@@ -135,6 +136,7 @@
 
   <script type="module">
     import { resetPassword, signInWithEmail } from "../js/firebase.js";
+    import { continueWithGoogle } from "../js/google.js";
 
     // the bits of the page this code talks to
     const email = document.getElementById("email");
@@ -231,14 +233,30 @@
     });
 
     // js interaction
-    // Google login is not connected yet, so explain which options are available
-    function explainGoogle() {
-      showSignInMessage("Google sign-in unavailable", "Use your email and password, or create an account.", true);
-    }
-    googleBtn.addEventListener("click", explainGoogle);
+    // Google's own window opens on top, and this page carries on once it closes
+    googleBtn.addEventListener("click", async function () {
+      signInNote.hidden = true;
+      loginBtn.disabled = true;
+      googleBtn.disabled = true;
+      const problem = await continueWithGoogle(document.getElementById("keepSignedIn").checked);
+      if (problem) {
+        showSignInMessage(problem.title, problem.message, true);
+        loginBtn.disabled = false;
+        googleBtn.disabled = false;
+        return;
+      }
+      goToReports();
+    });
 
-    // Continue with Google on Welcome comes here too
-    if (new URLSearchParams(window.location.search).has("google")) explainGoogle();
+    // where to go once they are in. The Council staff page sends people here too.
+    // Only this one other page is allowed, so a link cannot send them anywhere else
+    const next = new URLSearchParams(window.location.search).get("next") === "council"
+      ? "../Arleia Page 7/council.html" : "../Bradley Page 2/my-reports.html";
+
+    function goToReports() {
+      showSignInMessage("You're signed in", next.includes("council") ? "Taking you to the staff page..." : "Taking you to your reports...", false);
+      window.setTimeout(function () { window.location.href = next; }, 1000);
+    }
 
     // use the same message box for both successful sign-ins and account errors
     function showSignInMessage(title, message, isError) {
@@ -272,11 +290,7 @@
           return;
         }
 
-        showSignInMessage("You're signed in", "Taking you to your reports...", false);
-
-        window.setTimeout(function () {
-          window.location.href = "../Bradley Page 2/my-reports.html";
-        }, 1000);
+        goToReports();
       } catch (error) {
         console.error(error);
         // security feature

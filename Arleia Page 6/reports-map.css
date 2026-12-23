@@ -1,0 +1,313 @@
+/*
+  reports-map.css — the map of all reports
+  The shared bits (buttons, text fields, the Me too button) come from css/base.css.
+  What is below is only used by this page.
+*/
+
+/* ---- the two drop-downs ---- */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+
+.filters__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.filters .field__input {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+/* ---- map and list ---- */
+.map-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.map {
+  position: relative;
+  z-index: 0;                     /* keeps the map's layers under the header and menu */
+  height: 340px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* the same richer colours as the location step */
+.map .leaflet-tile-pane {
+  filter: saturate(1.45) contrast(1.05);
+}
+
+.map .leaflet-bar {
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px rgba(17, 38, 61, 0.18);
+}
+
+.map .leaflet-bar a {
+  color: var(--color-brand-navy);
+}
+
+.map .leaflet-control-attribution {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.map .leaflet-control-zoom a:focus-visible,
+.map:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.map__fallback {
+  padding: var(--space-16);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* ---- the pins, and the key that explains them ---- */
+.report-pin,
+.map-key__pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--color-text-on-action);
+  border: 2px solid var(--color-text-on-action);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(17, 38, 61, 0.35);
+}
+
+.report-pin--received,
+.map-key__pin--received {
+  background: var(--color-action-primary);
+}
+
+.report-pin--progress,
+.map-key__pin--progress {
+  background: var(--color-warning-text);
+}
+
+.report-pin--fixed,
+.map-key__pin--fixed {
+  background: var(--color-success-text);
+}
+
+.report-pin--closed {
+  background: var(--color-text-secondary);
+}
+
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.map-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.map-key__pin {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+/* ---- what opens when a pin is pressed ---- */
+.report-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+
+.map .report-popup p {
+  margin: 0;
+}
+
+.report-popup__title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.report-popup .me-too {
+  margin-top: var(--space-8);
+}
+
+/* ---- the list ---- */
+.map-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.map-list h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.map-message {
+  color: var(--color-text-secondary);
+}
+
+.map-message--error {
+  padding: var(--space-16);
+  color: var(--color-info-text);
+  background: var(--color-info-bg);
+  border-radius: var(--radius-md);
+}
+
+.map-reports {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.map-report__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.map-report__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.map-report__status {
+  flex-shrink: 0;
+  padding: 4px var(--space-12);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-info-text);
+  background: var(--color-info-bg);
+  border-radius: var(--radius-pill);
+}
+
+.map-report__status--progress {
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+}
+
+.map-report__status--fixed {
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+}
+
+.map-report__status--closed {
+  color: var(--color-text-secondary);
+  background: var(--color-action-disabled);
+}
+
+.map-report__where {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.map-report__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.map-report__show {
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-link);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.map-report__show:hover {
+  background: var(--color-bg-subtle);
+}
+
+.map-report__show:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- desktop: the map stays put on the left while the list scrolls ---- */
+@media (min-width: 1100px) {
+  body.supports-desktop .page__content {
+    max-width: 1200px;
+  }
+
+  .filters {
+    grid-template-columns: 240px 280px;
+  }
+
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .map-side {
+    position: sticky;
+    top: var(--space-24);
+  }
+
+  .map {
+    height: 520px;
+  }
+
+  .page__stack > .btn--primary {
+    align-self: flex-start;
+    width: 280px;
+  }
+}

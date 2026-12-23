@@ -133,6 +133,17 @@
 }
 
 
+/* ---- the photo they added ---- */
+
+.review-photo {
+  width: 160px;
+  max-width: 100%;
+  margin-top: var(--space-8);
+
+  border-radius: var(--radius-sm);
+}
+
+
 /* ---- what happens next ---- */
 
 .review-next {
@@ -185,6 +196,10 @@
 
 .review-next__title {
   font-weight: 600;
+}
+
+.review-next__copy a {
+  color: inherit;
 }
 
 

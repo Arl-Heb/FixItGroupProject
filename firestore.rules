@@ -9,6 +9,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Council staff. Someone is staff when there is a document named after their
+    // user ID in the staff collection. Those are only ever added in the Firebase
+    // console, so nobody can make themselves staff from the site
+    function isStaff() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    function isStatus(status) {
+      return status in ['Received', 'In progress', 'Fixed', 'Closed'];
+    }
+
+    match /staff/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // staff need every report in one list, whoever sent it
+    match /{path=**}/reports/{reportId} {
+      allow read: if isStaff();
+    }
+
     // each person can only reach the reports kept under their own user ID.
     // Guests count too, they have an ID of their own
     match /users/{userId}/reports/{reportId} {
@@ -40,8 +61,13 @@ service cloud.firestore {
           'latitude', 'longitude', 'contactName', 'contactEmail', 'contactPhone',
           'wantsUpdates', 'status', 'latestMessage', 'createdAt', 'statusHistory'
         ];
-        return request.resource.data.keys().hasOnly(fields)
+        return request.resource.data.keys().hasOnly(fields.concat(['assignedTo']))
             && request.resource.data.keys().hasAll(fields);
+      }
+
+      // the team is only there once staff have picked one
+      function hasRightTeam() {
+        return !('assignedTo' in request.resource.data) || isText('assignedTo', 80);
       }
 
       function isReport() {
@@ -58,19 +84,120 @@ service cloud.firestore {
             && isText('contactPhone', 30)
             && request.resource.data.wantsUpdates is bool
             // not fixed to "Received", because logging in copies a guest's older reports
-            && request.resource.data.status in ['Received', 'In progress', 'Fixed']
+            && isStatus(request.resource.data.status)
+            && hasRightTeam()
             && isText('latestMessage', 1000)
             && request.resource.data.createdAt is timestamp
             && request.resource.data.createdAt <= request.time
             && request.resource.data.statusHistory is list
-            && request.resource.data.statusHistory.size() <= 20;
+            && request.resource.data.statusHistory.size() <= 100;
+      }
+
+      // staff move a report along. What the person wrote always stays as it was,
+      // and the history can only grow
+      function isStaffUpdate() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'latestMessage', 'statusHistory', 'assignedTo'])
+            && isStatus(request.resource.data.status)
+            && isText('latestMessage', 1000)
+            && hasRightTeam()
+            && request.resource.data.statusHistory is list
+            && request.resource.data.statusHistory.size() >= resource.data.get('statusHistory', []).size()
+            && request.resource.data.statusHistory.size() <= 100;
       }
 
       allow read: if isOwner();
       allow create: if isOwner() && isReport();
 
-      // a sent report cannot be changed or deleted from the site
-      allow update, delete: if false;
+      // the person who sent a report cannot change it, and nobody can delete one
+      allow update: if isStaff() && isStaffUpdate();
+      allow delete: if false;
+
+      // one photo for each report, only for the person who sent it and staff
+      match /photos/{photoId} {
+        allow get: if isOwner() || isStaff();
+        allow create: if isOwner()
+            && photoId == 'main'
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/reports/$(reportId))
+            && request.resource.data.keys().hasOnly(['image'])
+            && request.resource.data.image is bytes
+            && request.resource.data.image.size() > 0
+            && request.resource.data.image.size() <= 700 * 1024;
+      }
+    }
+
+    // what everyone can see on the map: the kind of problem, the spot and how far
+    // along it is. Nothing a person typed, and nothing that says who sent it
+    match /publicReports/{reportId} {
+      function isPublicReport() {
+        let fields = ['issueType', 'latitude', 'longitude', 'status', 'createdAt', 'votes'];
+        return request.resource.data.keys().hasOnly(fields)
+            && request.resource.data.keys().hasAll(fields)
+            && request.resource.data.issueType in [
+                 'Graffiti', 'Pothole or road damage', 'Broken streetlight',
+                 'Rubbish or illegal dumping', 'Overflowing bin', 'Damaged playground',
+                 'Blocked drain', 'Fallen tree', 'Abandoned trolley', 'Other community issue'
+               ]
+            && request.resource.data.latitude is number
+            && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+            && request.resource.data.longitude is number
+            && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+            && isStatus(request.resource.data.status)
+            && request.resource.data.createdAt is timestamp
+            && request.resource.data.votes == 0;
+      }
+
+      // only for a report they have really sent, at the same spot
+      function isTheirReport() {
+        let mine = get(/databases/$(database)/documents/users/$(request.auth.uid)/reports/$(reportId)).data;
+        return mine.latitude == request.resource.data.latitude
+            && mine.longitude == request.resource.data.longitude
+            && (mine.issueType == request.resource.data.issueType
+                || request.resource.data.issueType == 'Other community issue')
+            && request.resource.data.status == 'Received'
+            && request.resource.data.createdAt == request.time;
+      }
+
+      function votePath() {
+        return /databases/$(database)/documents/publicReports/$(reportId)/votes/$(request.auth.uid);
+      }
+
+      function changesOnly(field) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]);
+      }
+
+      // the count only moves by one, and only along with that person's own vote
+      function isVote() {
+        return changesOnly('votes')
+            && ((request.resource.data.votes == resource.data.votes + 1
+                  && !exists(votePath()) && existsAfter(votePath()))
+             || (request.resource.data.votes == resource.data.votes - 1
+                  && exists(votePath()) && !existsAfter(votePath())));
+      }
+
+      allow read: if true;
+      allow create: if request.auth != null && isPublicReport() && (isStaff() || isTheirReport());
+      allow update: if request.auth != null
+          && (isVote() || (isStaff() && changesOnly('status') && isStatus(request.resource.data.status)));
+      allow delete: if false;
+
+      // one vote each. Nobody else can see who voted
+      match /votes/{userId} {
+        function votesAfter() {
+          return getAfter(/databases/$(database)/documents/publicReports/$(reportId)).data.votes;
+        }
+        function votesBefore() {
+          return get(/databases/$(database)/documents/publicReports/$(reportId)).data.votes;
+        }
+
+        allow get: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+            && request.resource.data.keys().hasOnly(['at'])
+            && request.resource.data.at == request.time
+            && votesAfter() == votesBefore() + 1;
+        allow delete: if request.auth != null && request.auth.uid == userId
+            && votesAfter() == votesBefore() - 1;
+      }
     }
 
     // everything not listed above is closed
